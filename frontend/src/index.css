@@ -1,0 +1,70 @@
+/*
+  TAILWIND CSS DIRECTIVES
+  These three lines inject Tailwind's generated CSS into the app.
+
+  @tailwind base      → Tailwind's base/reset styles (like normalize.css)
+  @tailwind components → Tailwind's component classes
+  @tailwind utilities  → All the utility classes (flex, p-4, text-lg, etc.)
+
+  Tailwind scans the files in tailwind.config.js 'content' array,
+  finds every class you use, and includes only those in the final CSS.
+  This keeps the production CSS bundle tiny (often < 10KB gzipped).
+*/
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global custom styles */
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+
+  * {
+    @apply box-border;
+  }
+}
+
+@layer components {
+  /* Reusable card style */
+  .card {
+    @apply bg-white rounded-xl shadow-card border border-gray-100 p-6;
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white font-medium
+           px-4 py-2 rounded-lg transition-colors duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply bg-white hover:bg-gray-50 text-gray-700 font-medium
+           px-4 py-2 rounded-lg border border-gray-300
+           transition-colors duration-200;
+  }
+
+  /* Danger button */
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-700 text-white font-medium
+           px-4 py-2 rounded-lg transition-colors duration-200;
+  }
+
+  /* Form input field */
+  .form-input {
+    @apply w-full px-3 py-2 border border-gray-300 rounded-lg
+           text-sm focus:outline-none focus:ring-2 focus:ring-blue-500
+           focus:border-transparent transition-shadow duration-200;
+  }
+
+  /* Form label */
+  .form-label {
+    @apply block text-sm font-medium text-gray-700 mb-1;
+  }
+
+  /* Error text below inputs */
+  .form-error {
+    @apply text-red-500 text-xs mt-1;
+  }
+}

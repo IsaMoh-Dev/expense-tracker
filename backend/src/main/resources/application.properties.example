@@ -1,0 +1,15 @@
+# Copy this file to application.properties and fill in your values
+server.port=8080
+spring.application.name=expense-tracker
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/expense_tracker_db
+spring.datasource.username=postgres
+spring.datasource.password=YOUR_PASSWORD_HERE
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+
+logging.level.com.expensetracker=debug
