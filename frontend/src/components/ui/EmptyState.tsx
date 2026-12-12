@@ -1,27 +1,29 @@
-import type { ReactNode } from 'react'
+import { cn } from '@/lib/format';
+import React from 'react';
 
-/**
- * EMPTY STATE — shown when a list has no items.
- * Much friendlier than showing nothing or "undefined".
- */
 interface EmptyStateProps {
-  icon: ReactNode
-  title: string
-  description?: string
-  action?: ReactNode  // optional button/link
+  icon?: React.ReactNode;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+  className?: string;
 }
 
-export default function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="p-4 bg-gray-100 rounded-full text-gray-400 mb-4">
-        {icon}
-      </div>
-      <h3 className="text-lg font-semibold text-gray-700">{title}</h3>
-      {description && (
-        <p className="mt-1 text-sm text-gray-500 max-w-sm">{description}</p>
+    <div className={cn('flex flex-col items-center justify-center py-16 text-center gap-3', className)}>
+      {icon && (
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
+          {icon}
+        </div>
       )}
-      {action && <div className="mt-4">{action}</div>}
+      <div>
+        <p className="font-semibold text-slate-700 dark:text-slate-300">{title}</p>
+        {description && (
+          <p className="text-sm text-slate-500 dark:text-slate-500 mt-0.5">{description}</p>
+        )}
+      </div>
+      {action}
     </div>
-  )
+  );
 }

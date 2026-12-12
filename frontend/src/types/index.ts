@@ -1,103 +1,216 @@
-/**
- * TYPESCRIPT TYPES
- *
- * These mirror the Java DTOs exactly.
- * TypeScript checks these at compile time — if the API sends
- * a different shape, TypeScript will warn you immediately.
- *
- * Think of it as a contract between frontend and backend.
- */
+export type TransactionType = 'EXPENSE' | 'INCOME';
+export type AccountType = 'BANK' | 'CASH' | 'CREDIT_CARD' | 'SAVINGS' | 'E_WALLET';
+export type RecurrenceFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+export type BudgetStatus = 'ON_TRACK' | 'WARNING' | 'EXCEEDED';
 
-// =============================================================
-// CATEGORY
-// =============================================================
-
-/** What we SEND to the API (POST/PUT) — mirrors CategoryRequest.java */
-export interface CategoryRequest {
-  name: string;
-  color?: string;   // optional — ? means the field may be undefined
-  icon?: string;
+export interface UserProfile {
+  id: number;
+  fullName: string;
+  email: string;
+  currency: string;
+  monthlyIncomeGoal: number;
+  avatarColor: string;
+  createdAt: string;
 }
 
-/** What we RECEIVE from the API — mirrors CategoryResponse.java */
+export interface AuthResponse {
+  token: string;
+  tokenType: string;
+  expiresInMs: number;
+  user: UserProfile;
+}
+
+export interface AccountRequest {
+  name: string;
+  type: AccountType;
+  balance: number;
+  color?: string;
+  icon?: string;
+  isDefault?: boolean;
+}
+
+export interface AccountResponse {
+  id: number;
+  name: string;
+  type: AccountType;
+  balance: number;
+  currency: string;
+  color: string;
+  icon: string;
+  isDefault: boolean;
+  transactionCount: number;
+  updatedAt: string;
+}
+
+export interface CategoryRequest {
+  name: string;
+  type: TransactionType;
+  color?: string;
+  icon?: string;
+  description?: string;
+}
+
 export interface CategoryResponse {
   id: number;
   name: string;
+  type: TransactionType;
   color: string | null;
   icon: string | null;
+  description: string | null;
   expenseCount: number;
 }
 
-// =============================================================
-// EXPENSE
-// =============================================================
-
-/** What we SEND to the API — mirrors ExpenseRequest.java */
-export interface ExpenseRequest {
+export interface TransactionRequest {
+  type: TransactionType;
   amount: number;
   description: string;
-  date: string;          // ISO date string "YYYY-MM-DD" (LocalDate serializes to this)
+  merchant?: string;
+  date: string;
+  paymentMethod?: string;
+  tags?: string;
   notes?: string;
   categoryId: number;
+  accountId?: number | null;
 }
 
-/** What we RECEIVE from the API — mirrors ExpenseResponse.java */
-export interface ExpenseResponse {
+export interface TransactionResponse {
   id: number;
+  type: TransactionType;
   amount: number;
   description: string;
-  date: string;          // "YYYY-MM-DD"
+  merchant: string | null;
+  date: string;
+  paymentMethod: string | null;
+  tags: string | null;
   notes: string | null;
   categoryId: number;
   categoryName: string;
   categoryColor: string | null;
   categoryIcon: string | null;
-  createdAt: string;     // ISO datetime string
+  accountId: number | null;
+  accountName: string | null;
+  accountIcon: string | null;
+  createdAt: string;
   updatedAt: string;
 }
 
-// =============================================================
-// SUMMARY / DASHBOARD  — mirrors ExpenseSummary.java
-// =============================================================
-
-export interface CategoryBreakdown {
-  categoryId: number;
-  categoryName: string;
-  categoryColor: string | null;
-  total: number;
-  percentage: number;
+export interface PagedTransactionResponse {
+  items: TransactionResponse[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  totalIncome: number;
+  totalExpense: number;
 }
 
-export interface MonthlyTotal {
-  month: number;       // 1-12
-  monthName: string;   // "January", "February", ...
-  total: number;
-}
-
-export interface ExpenseSummary {
-  totalAmount: number;
-  expenseCount: number;
-  averageAmount: number;
-  categoryBreakdowns: CategoryBreakdown[];
-  monthlyTotals: MonthlyTotal[];
-}
-
-// =============================================================
-// UTILITY TYPES — used in components and hooks
-// =============================================================
-
-/** Generic API error shape returned by GlobalExceptionHandler.java */
-export interface ApiError {
-  status: number;
-  message: string;
-  timestamp: string;
-  errors?: Record<string, string>; // validation errors: { fieldName: "message" }
-}
-
-/** Filter state for the expenses list page */
-export interface ExpenseFilters {
+export interface TransactionFilters {
+  type?: TransactionType;
   categoryId?: number;
+  accountId?: number;
   startDate?: string;
   endDate?: string;
   keyword?: string;
+  sortBy?: 'date' | 'amount' | 'description';
+  sortDir?: 'asc' | 'desc';
+  page?: number;
+  size?: number;
+}
+
+export interface BudgetRequest {
+  categoryId: number;
+  amountLimit: number;
+  month: number;
+  year: number;
+  alertThresholdPct?: number;
+}
+
+export interface BudgetResponse {
+  id: number;
+  categoryId: number;
+  categoryName: string;
+  categoryColor: string | null;
+  categoryIcon: string | null;
+  amountLimit: number;
+  spentAmount: number;
+  remainingAmount: number;
+  percentageUsed: number;
+  month: number;
+  year: number;
+  alertThresholdPct: number;
+  status: BudgetStatus;
+}
+
+export interface RecurringRequest {
+  type: TransactionType;
+  amount: number;
+  description: string;
+  merchant?: string;
+  frequency: RecurrenceFrequency;
+  nextRunDate: string;
+  categoryId: number;
+  accountId?: number | null;
+  active?: boolean;
+  notes?: string;
+}
+
+export interface RecurringResponse {
+  id: number;
+  type: TransactionType;
+  amount: number;
+  description: string;
+  merchant: string | null;
+  frequency: RecurrenceFrequency;
+  nextRunDate: string;
+  lastRunDate: string | null;
+  active: boolean;
+  notes: string | null;
+  categoryId: number;
+  categoryName: string;
+  categoryColor: string | null;
+  categoryIcon: string | null;
+  accountId: number | null;
+  accountName: string | null;
+}
+
+export interface CategoryBreakdownDto {
+  categoryId: number;
+  categoryName: string;
+  categoryColor: string | null;
+  categoryIcon: string | null;
+  total: number;
+  transactionCount: number;
+  percentage: number;
+}
+
+export interface MonthlyCashflowDto {
+  month: number;
+  monthName: string;
+  income: number;
+  expense: number;
+  net: number;
+}
+
+export interface DailyPointDto {
+  date: string;
+  expense: number;
+  income: number;
+}
+
+export interface AnalyticsOverviewResponse {
+  totalBalance: number;
+  periodIncome: number;
+  periodExpense: number;
+  netSavings: number;
+  savingsRatePct: number;
+  incomeChangePct: number | null;
+  expenseChangePct: number | null;
+  transactionCount: number;
+  averageExpense: number;
+  categoryBreakdowns: CategoryBreakdownDto[];
+  monthlyCashflow: MonthlyCashflowDto[];
+  dailyTrend: DailyPointDto[];
+  budgetHealth: BudgetResponse[];
+  recentTransactions: TransactionResponse[];
+  upcomingRecurring: RecurringResponse[];
 }

@@ -1,28 +1,21 @@
 package com.expensetracker.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import com.expensetracker.model.TransactionType;
+import jakarta.validation.constraints.*;
 
-public class CategoryRequest {
+public record CategoryRequest(
+        @NotBlank(message = "Category name is required")
+        @Size(min = 2, max = 100, message = "Category name must be between 2 and 100 characters")
+        String name,
 
-    @NotBlank(message = "Category name is required")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
-    private String name;
+        TransactionType type,
 
-    @Pattern(regexp = "^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$",
-             message = "Color must be a valid hex code (e.g. #FF5733)")
-    private String color;
+        @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Color must be hex format #RRGGBB")
+        String color,
 
-    @Size(max = 50, message = "Icon must be 50 characters or less")
-    private String icon;
+        @Size(max = 50)
+        String icon,
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public String getColor() { return color; }
-    public void setColor(String color) { this.color = color; }
-
-    public String getIcon() { return icon; }
-    public void setIcon(String icon) { this.icon = icon; }
-}
+        @Size(max = 255)
+        String description
+) {}

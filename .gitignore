@@ -12,8 +12,10 @@ backend/src/main/resources/application.properties
 # ── Node / React ──────────────────────────────────────
 node_modules/
 frontend/dist/
+frontend/.next/
 frontend/.env
 frontend/.env.local
+frontend/tsconfig.tsbuildinfo
 
 # ── IDE files ─────────────────────────────────────────
 .idea/

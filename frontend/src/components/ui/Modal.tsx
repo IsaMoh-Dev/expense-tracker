@@ -1,100 +1,69 @@
-import { useEffect } from 'react'
-import { X } from 'lucide-react'
+'use client';
 
-/**
- * MODAL — accessible dialog overlay
- *
- * Props:
- *  isOpen    → controls visibility
- *  onClose   → called when backdrop or X button is clicked
- *  title     → heading text
- *  children  → any React content (forms, confirmations, etc.)
- *  size      → controls max width
- *
- * Accessibility:
- *  - role="dialog" + aria-modal="true" → screen readers know it's a dialog
- *  - aria-labelledby links the title to the dialog
- *  - Escape key closes it
- *  - Focus is trapped via the overlay backdrop click handler
- */
+import React, { useEffect } from 'react';
+import { X } from 'lucide-react';
+import { cn } from '@/lib/format';
+
 interface ModalProps {
-  isOpen: boolean
-  onClose: () => void
-  title: string
-  children: React.ReactNode
-  size?: 'sm' | 'md' | 'lg'
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  children: React.ReactNode;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  className?: string;
 }
 
 const sizeMap = {
   sm: 'max-w-sm',
-  md: 'max-w-md',
+  md: 'max-w-lg',
   lg: 'max-w-2xl',
-}
+  xl: 'max-w-3xl',
+};
 
-export default function Modal({
-  isOpen,
-  onClose,
-  title,
-  children,
-  size = 'md',
-}: ModalProps) {
-
-  // Close on Escape key
+export function Modal({ open, onClose, title, children, size = 'md', className }: ModalProps) {
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown)
-      // Prevent background scrolling while modal is open
-      document.body.style.overflow = 'hidden'
-    }
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = ''
-    }
-  }, [isOpen, onClose])
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [open, onClose]);
 
-  if (!isOpen) return null
+  if (!open) return null;
 
   return (
-    // Backdrop — semi-transparent overlay. Click outside closes modal.
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-      onClick={onClose}
-      aria-hidden="true"
-    >
-      {/* Dialog panel — stop click propagation so clicking inside doesn't close */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop */}
       <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden
+      />
+      {/* Dialog */}
+      <div
+        className={cn(
+          'relative z-10 w-full rounded-2xl bg-white dark:bg-slate-900',
+          'border border-slate-200 dark:border-slate-800 shadow-modal',
+          'flex flex-col max-h-[90vh]',
+          sizeMap[size],
+          className,
+        )}
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-        className={`
-          relative w-full ${sizeMap[size]}
-          bg-white rounded-2xl shadow-2xl
-          animate-in fade-in zoom-in-95 duration-200
-        `}
-        onClick={(e) => e.stopPropagation()}
+        aria-modal
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 id="modal-title" className="text-lg font-semibold text-gray-900">
-            {title}
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="p-6">
-          {children}
-        </div>
+        {title && (
+          <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800 shrink-0">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+            <button
+              onClick={onClose}
+              className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors"
+              aria-label="Close"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+        <div className="overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
-  )
+  );
 }

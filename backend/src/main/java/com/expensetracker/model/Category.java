@@ -1,8 +1,7 @@
 package com.expensetracker.model;
 
 import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "categories")
@@ -12,8 +11,16 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 100)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column(nullable = false, length = 100)
     private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TransactionType type = TransactionType.EXPENSE;
 
     @Column(length = 7)
     private String color;
@@ -21,28 +28,32 @@ public class Category {
     @Column(length = 50)
     private String icon;
 
-    @OneToMany(mappedBy = "category",
-               cascade = CascadeType.ALL,
-               orphanRemoval = true,
-               fetch = FetchType.LAZY)
-    private List<Expense> expenses = new ArrayList<>();
+    @Column(length = 255)
+    private String description;
 
-    // ── Constructors ──────────────────────────────────────────
-    public Category() {}
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
-    public Category(Long id, String name, String color, String icon) {
-        this.id = id;
-        this.name = name;
-        this.color = color;
-        this.icon = icon;
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
     }
 
-    // ── Getters & Setters ────────────────────────────────────
+    public Category() {}
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+
+    public TransactionType getType() { return type; }
+    public void setType(TransactionType type) { this.type = type; }
 
     public String getColor() { return color; }
     public void setColor(String color) { this.color = color; }
@@ -50,30 +61,9 @@ public class Category {
     public String getIcon() { return icon; }
     public void setIcon(String icon) { this.icon = icon; }
 
-    public List<Expense> getExpenses() { return expenses; }
-    public void setExpenses(List<Expense> expenses) { this.expenses = expenses; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    // ── Builder ──────────────────────────────────────────────
-    public static Builder builder() { return new Builder(); }
-
-    public static class Builder {
-        private Long id;
-        private String name;
-        private String color;
-        private String icon;
-
-        public Builder id(Long id) { this.id = id; return this; }
-        public Builder name(String name) { this.name = name; return this; }
-        public Builder color(String color) { this.color = color; return this; }
-        public Builder icon(String icon) { this.icon = icon; return this; }
-
-        public Category build() {
-            Category c = new Category();
-            c.id = this.id;
-            c.name = this.name;
-            c.color = this.color;
-            c.icon = this.icon;
-            return c;
-        }
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

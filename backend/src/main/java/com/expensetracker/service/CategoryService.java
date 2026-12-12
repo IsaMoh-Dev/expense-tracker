@@ -5,87 +5,111 @@ import com.expensetracker.dto.CategoryResponse;
 import com.expensetracker.exception.DuplicateResourceException;
 import com.expensetracker.exception.ResourceNotFoundException;
 import com.expensetracker.model.Category;
+import com.expensetracker.model.TransactionType;
+import com.expensetracker.model.User;
 import com.expensetracker.repository.CategoryRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.expensetracker.repository.TransactionRepository;
+import com.expensetracker.security.CurrentUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class CategoryService {
 
-    private static final Logger log = LoggerFactory.getLogger(CategoryService.class);
-
     private final CategoryRepository categoryRepository;
+    private final TransactionRepository transactionRepository;
+    private final CurrentUserService currentUserService;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(
+            CategoryRepository categoryRepository,
+            TransactionRepository transactionRepository,
+            CurrentUserService currentUserService) {
         this.categoryRepository = categoryRepository;
+        this.transactionRepository = transactionRepository;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional(readOnly = true)
-    public List<CategoryResponse> getAllCategories() {
-        return categoryRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+    public List<CategoryResponse> getCategories(TransactionType type) {
+        Long userId = currentUserService.getCurrentUserId();
+        List<Category> list = (type != null)
+                ? categoryRepository.findByUserIdAndTypeOrderByNameAsc(userId, type)
+                : categoryRepository.findByUserIdOrderByTypeAscNameAsc(userId);
+        return list.stream().map(c -> mapToResponse(c, userId)).toList();
     }
 
     @Transactional(readOnly = true)
     public CategoryResponse getCategoryById(Long id) {
-        Category category = categoryRepository.findById(id)
+        Long userId = currentUserService.getCurrentUserId();
+        Category category = categoryRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> ResourceNotFoundException.forCategory(id));
-        return mapToResponse(category);
+        return mapToResponse(category, userId);
     }
 
     @Transactional
     public CategoryResponse createCategory(CategoryRequest request) {
-        log.info("Creating category: {}", request.getName());
-        if (categoryRepository.existsByNameIgnoreCase(request.getName())) {
-            throw new DuplicateResourceException("Category already exists with name: " + request.getName());
+        User user = currentUserService.getCurrentUser();
+        TransactionType type = request.type() != null ? request.type() : TransactionType.EXPENSE;
+        String name = request.name().trim();
+
+        if (categoryRepository.existsByUserIdAndNameIgnoreCaseAndType(user.getId(), name, type)) {
+            throw new DuplicateResourceException("Category already exists: " + name);
         }
-        Category category = Category.builder()
-                .name(request.getName().trim())
-                .color(request.getColor())
-                .icon(request.getIcon())
-                .build();
-        Category saved = categoryRepository.save(category);
-        log.info("Created category id: {}", saved.getId());
-        return mapToResponse(saved);
+
+        Category category = new Category();
+        category.setUser(user);
+        category.setName(name);
+        category.setType(type);
+        category.setColor(request.color() != null ? request.color() : "#6366f1");
+        category.setIcon(request.icon() != null && !request.icon().isBlank() ? request.icon().trim() : "🏷️");
+        category.setDescription(request.description());
+
+        return mapToResponse(categoryRepository.save(category), user.getId());
     }
 
     @Transactional
     public CategoryResponse updateCategory(Long id, CategoryRequest request) {
-        Category category = categoryRepository.findById(id)
+        Long userId = currentUserService.getCurrentUserId();
+        Category category = categoryRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> ResourceNotFoundException.forCategory(id));
-        String newName = request.getName().trim();
-        if (!category.getName().equalsIgnoreCase(newName) &&
-                categoryRepository.existsByNameIgnoreCase(newName)) {
-            throw new DuplicateResourceException("Category already exists with name: " + newName);
+
+        TransactionType newType = request.type() != null ? request.type() : category.getType();
+        String newName = request.name().trim();
+
+        boolean changedIdentity = !category.getName().equalsIgnoreCase(newName) || category.getType() != newType;
+        if (changedIdentity && categoryRepository.existsByUserIdAndNameIgnoreCaseAndType(userId, newName, newType)) {
+            throw new DuplicateResourceException("Category already exists: " + newName);
         }
+
         category.setName(newName);
-        category.setColor(request.getColor());
-        category.setIcon(request.getIcon());
-        return mapToResponse(categoryRepository.save(category));
+        category.setType(newType);
+        if (request.color() != null) category.setColor(request.color());
+        if (request.icon() != null) category.setIcon(request.icon().trim());
+        category.setDescription(request.description());
+
+        return mapToResponse(categoryRepository.save(category), userId);
     }
 
     @Transactional
     public void deleteCategory(Long id) {
-        if (!categoryRepository.existsById(id)) {
-            throw ResourceNotFoundException.forCategory(id);
-        }
-        categoryRepository.deleteById(id);
+        Long userId = currentUserService.getCurrentUserId();
+        Category category = categoryRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> ResourceNotFoundException.forCategory(id));
+        categoryRepository.delete(category);
     }
 
-    private CategoryResponse mapToResponse(Category category) {
-        return CategoryResponse.builder()
-                .id(category.getId())
-                .name(category.getName())
-                .color(category.getColor())
-                .icon(category.getIcon())
-                .expenseCount(category.getExpenses().size())
-                .build();
+    private CategoryResponse mapToResponse(Category c, Long userId) {
+        long count = transactionRepository.countByCategoryIdAndUserId(c.getId(), userId);
+        return new CategoryResponse(
+                c.getId(),
+                c.getName(),
+                c.getType(),
+                c.getColor(),
+                c.getIcon(),
+                c.getDescription(),
+                count
+        );
     }
 }
