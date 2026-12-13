@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LedgerFlow — Project Documentation</title>
+<style>
+  /* ── Reset & tokens ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --indigo:  #6366f1;
+    --indigo2: #4f46e5;
+    --emerald: #10b981;
+    --rose:    #f43f5e;
+    --amber:   #f59e0b;
+    --sky:     #0ea5e9;
+    --violet:  #8b5cf6;
+    --slate-50:  #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --nav-w: 260px;
+    --radius: 12px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    display: flex;
+  }
+
+  /* ── Sidebar nav ───────────────────────────────────────────── */
+  #nav {
+    width: var(--nav-w);
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--slate-900);
+    color: #e2e8f0;
+    flex-shrink: 0;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #nav .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 8px 12px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    margin-bottom: 12px;
+    letter-spacing: .3px;
+  }
+  #nav .nav-logo span { color: var(--indigo); }
+  #nav .nav-section {
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--slate-400);
+    padding: 12px 12px 4px;
+  }
+  #nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    color: var(--slate-300);
+    text-decoration: none;
+    font-size: .82rem;
+    transition: background .15s, color .15s;
+  }
+  #nav a:hover, #nav a.active { background: rgba(99,102,241,.18); color: #fff; }
+  #nav a .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--indigo); flex-shrink: 0;
+  }
+
+  /* ── Main content ──────────────────────────────────────────── */
+  #main {
+    flex: 1;
+    max-width: 980px;
+    padding: 48px 40px;
+    min-width: 0;
+  }
+
+  /* ── Typography ────────────────────────────────────────────── */
+  h1 { font-size: 2.4rem; font-weight: 800; color: var(--slate-900); line-height: 1.2; }
+  h2 { font-size: 1.5rem; font-weight: 700; color: var(--slate-800); margin: 2.5rem 0 1rem; padding-top: .5rem; border-top: 2px solid var(--border); }
+  h3 { font-size: 1.1rem; font-weight: 700; color: var(--slate-700); margin: 1.6rem 0 .6rem; }
+  h4 { font-size: .95rem; font-weight: 700; color: var(--indigo); margin: 1.2rem 0 .4rem; text-transform: uppercase; letter-spacing: .05em; }
+  p  { margin-bottom: .9rem; color: var(--slate-700); }
+  ul, ol { margin: .4rem 0 .9rem 1.4rem; }
+  li { margin-bottom: .3rem; color: var(--slate-700); font-size: .9rem; }
+  strong { color: var(--slate-900); }
+  a { color: var(--indigo); }
+
+  /* ── Code ──────────────────────────────────────────────────── */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.7;
+    margin: 1rem 0 1.4rem;
+    position: relative;
+  }
+  pre .lang-tag {
+    position: absolute;
+    top: 10px; right: 14px;
+    font-size: .65rem;
+    color: var(--slate-400);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+  code { font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; }
+  :not(pre) > code {
+    background: var(--slate-100);
+    color: var(--indigo2);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: .82em;
+  }
+  .kw  { color: #c792ea; }  /* keyword */
+  .cl  { color: #82aaff; }  /* class / type */
+  .fn  { color: #82aaff; }  /* function */
+  .st  { color: #c3e88d; }  /* string */
+  .cm  { color: #546e7a; }  /* comment */
+  .nu  { color: #f78c6c; }  /* number */
+  .an  { color: #ffcb6b; }  /* annotation */
+  .kv  { color: #89ddff; }  /* key / field name */
+
+  /* ── Cards ─────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin: 1rem 0;
+  }
+  .card-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    margin: 1rem 0;
+  }
+  .mini-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .mini-card .title { font-weight: 700; font-size: .85rem; color: var(--slate-800); margin-bottom: 4px; }
+  .mini-card .sub   { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+
+  /* ── Badges ────────────────────────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+  }
+  .badge-indigo  { background: #eef2ff; color: #4338ca; }
+  .badge-green   { background: #d1fae5; color: #065f46; }
+  .badge-rose    { background: #ffe4e6; color: #9f1239; }
+  .badge-amber   { background: #fef3c7; color: #92400e; }
+  .badge-sky     { background: #e0f2fe; color: #0369a1; }
+  .badge-violet  { background: #ede9fe; color: #5b21b6; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+
+  /* ── Diagram / flow ─────────────────────────────────────────── */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 1.2rem 0;
+  }
+  .flow-box {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    text-align: center;
+    min-width: 110px;
+  }
+  .flow-box.accent  { border-color: var(--indigo);  background: #eef2ff; color: var(--indigo2); }
+  .flow-box.green   { border-color: var(--emerald); background: #d1fae5; color: #065f46; }
+  .flow-box.rose    { border-color: var(--rose);    background: #ffe4e6; color: #9f1239; }
+  .flow-box.amber   { border-color: var(--amber);   background: #fef3c7; color: #92400e; }
+  .flow-box.sky     { border-color: var(--sky);     background: #e0f2fe; color: #0369a1; }
+  .flow-arrow {
+    font-size: 1.2rem;
+    color: var(--slate-400);
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── Table ──────────────────────────────────────────────────── */
+  .tbl-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th {
+    background: var(--slate-800);
+    color: #e2e8f0;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: .78rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--slate-50); }
+
+  /* ── Callout ────────────────────────────────────────────────── */
+  .callout {
+    display: flex;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin: 1rem 0;
+    font-size: .88rem;
+  }
+  .callout-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .callout-blue   { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .callout-green  { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .callout-amber  { background: #fffbeb; border: 1px solid #fde68a; }
+
+  /* ── Folder tree ────────────────────────────────────────────── */
+  .tree { font-size: .82rem; line-height: 1.9; color: var(--slate-700); }
+  .tree .dir  { color: var(--sky);    font-weight: 700; }
+  .tree .file { color: var(--slate-600); }
+  .tree .note { color: var(--muted); font-style: italic; font-size: .78rem; }
+  .tree code  { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* ── ER diagram ─────────────────────────────────────────────── */
+  .er-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  .er {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    min-width: 700px;
+  }
+  .er-entity {
+    border: 2px solid var(--indigo);
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 150px;
+    font-size: .78rem;
+  }
+  .er-entity .er-head {
+    background: var(--indigo);
+    color: #fff;
+    font-weight: 700;
+    padding: 6px 12px;
+    font-size: .82rem;
+  }
+  .er-entity .er-row { padding: 4px 12px; border-bottom: 1px solid #e0e7ff; }
+  .er-entity .er-row:last-child { border-bottom: none; }
+  .er-entity .er-row .pk { color: var(--amber); font-weight: 700; }
+  .er-entity .er-row .fk { color: var(--emerald); }
+
+  /* ── Step list ──────────────────────────────────────────────── */
+  .steps { counter-reset: steps; list-style: none; margin: .5rem 0 1rem; padding: 0; }
+  .steps li {
+    counter-increment: steps;
+    padding: 12px 16px 12px 52px;
+    position: relative;
+    border-left: 2px solid var(--border);
+    margin-left: 20px;
+    margin-bottom: 2px;
+  }
+  .steps li::before {
+    content: counter(steps);
+    position: absolute;
+    left: -20px; top: 10px;
+    width: 32px; height: 32px;
+    background: var(--indigo);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .78rem;
+    font-weight: 700;
+  }
+  .steps li strong { display: block; font-size: .9rem; margin-bottom: 2px; color: var(--slate-800); }
+  .steps li span   { font-size: .84rem; color: var(--slate-600); }
+
+  /* ── Top hero ───────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+    border-radius: 16px;
+    padding: 40px 44px;
+    margin-bottom: 32px;
+    color: #e0e7ff;
+  }
+  .hero h1 { color: #fff; font-size: 2rem; }
+  .hero p  { color: #a5b4fc; margin-bottom: .4rem; }
+  .hero .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .hero .tag {
+    background: rgba(99,102,241,.25);
+    border: 1px solid rgba(99,102,241,.4);
+    color: #c7d2fe;
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+
+  /* ── Responsive ─────────────────────────────────────────────── */
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    #nav { width: 100%; min-height: auto; height: auto; position: relative; padding: 16px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    #nav .nav-section { display: none; }
+    #nav a { font-size: .78rem; padding: 5px 10px; }
+    #main { padding: 24px 20px; }
+    h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────── SIDEBAR ─────────────────────────── -->
+<nav id="nav">
+  <div class="nav-logo">Ledger<span>Flow</span> Docs</div>
+
+  <div class="nav-section">Overview</div>
+  <a href="#overview"><span class="dot"></span> Project Overview</a>
+  <a href="#stack"><span class="dot"></span> Tech Stack</a>
+  <a href="#structure"><span class="dot"></span> Folder Structure</a>
+
+  <div class="nav-section">Architecture</div>
+  <a href="#architecture"><span class="dot"></span> How It All Connects</a>
+  <a href="#database"><span class="dot"></span> Database & Schema</a>
+  <a href="#security"><span class="dot"></span> Authentication & Security</a>
+
+  <div class="nav-section">Backend</div>
+  <a href="#backend-layers"><span class="dot"></span> Layers Explained</a>
+  <a href="#models"><span class="dot"></span> Data Models</a>
+  <a href="#api"><span class="dot"></span> REST API Reference</a>
+  <a href="#services"><span class="dot"></span> Service Logic</a>
+
+  <div class="nav-section">Frontend</div>
+  <a href="#frontend-arch"><span class="dot"></span> Frontend Architecture</a>
+  <a href="#auth-flow"><span class="dot"></span> Auth Flow</a>
+  <a href="#pages"><span class="dot"></span> Pages & Components</a>
+  <a href="#api-client"><span class="dot"></span> API Client</a>
+
+  <div class="nav-section">Features</div>
+  <a href="#feat-transactions"><span class="dot"></span> Transactions</a>
+  <a href="#feat-budgets"><span class="dot"></span> Budgets</a>
+  <a href="#feat-recurring"><span class="dot"></span> Recurring Rules</a>
+  <a href="#feat-analytics"><span class="dot"></span> Analytics Dashboard</a>
+  <a href="#feat-accounts"><span class="dot"></span> Accounts</a>
+  <a href="#data-seeder"><span class="dot"></span> Demo Data Seeder</a>
+
+  <div class="nav-section">Reference</div>
+  <a href="#config"><span class="dot"></span> Configuration</a>
+  <a href="#glossary"><span class="dot"></span> Glossary</a>
+</nav>
+
+<!-- ───────────────────────── MAIN ────────────────────────────── -->
+<main id="main">
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="hero">
+  <h1>LedgerFlow — Project Documentation</h1>
+  <p>A complete, beginner-friendly guide to every file, class, and feature in this codebase.</p>
+  <p style="font-size:.82rem;color:#818cf8;">Last updated: December 2026 &nbsp;·&nbsp; Version 2.0.0</p>
+  <div class="tags">
+    <span class="tag">Spring Boot 3.3.4</span>
+    <span class="tag">Java 25</span>
+    <span class="tag">PostgreSQL 18</span>
+    <span class="tag">Next.js 15</span>
+    <span class="tag">React 18</span>
+    <span class="tag">TypeScript 5.7</span>
+    <span class="tag">Flyway Migrations</span>
+    <span class="tag">JWT Authentication</span>
+    <span class="tag">Tailwind CSS</span>
+    <span class="tag">Recharts</span>
+  </div>
+</div>
+
+<!-- ═══════════════ 1. OVERVIEW ═══════════════ -->
+<section id="overview">
+  <h2>1. Project Overview</h2>
+  <p>
+    LedgerFlow is a full-stack personal finance web application. Users can track income and expenses,
+    manage multiple accounts, set monthly budgets with alert thresholds, automate recurring payments,
+    and view rich analytics dashboards with charts — all behind a secure login.
+  </p>
+  <p>
+    The project has two completely separate codebases living inside one repository folder:
+  </p>
+  <div class="card-grid">
+    <div class="mini-card">
+      <div class="title">🖥️ Backend — <code>backend/</code></div>
+      <div class="sub">
+        A Spring Boot REST API server. Handles all business logic, persists data to PostgreSQL,
+        enforces authentication via JWT tokens, and runs the nightly recurring-transaction scheduler.
+      </div>
+    </div>
+    <div class="mini-card">
+      <div class="title">🌐 Frontend — <code>frontend/</code></div>
+      <div class="sub">
+        A Next.js 15 app (React 18 + TypeScript). Renders all UI pages, calls the backend
+        API through a built-in proxy, and manages the user session in the browser's localStorage.
+      </div>
+    </div>
+    <div class="mini-card">
+      <div class="title">🗄️ Database — PostgreSQL</div>
+      <div class="sub">
+        A single PostgreSQL database (<code>expense_tracker_db</code>) stores every user, account,
+        transaction, budget, category, and recurring rule. The schema is managed entirely by
+        Flyway migration scripts.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-green">
+    <div class="callout-icon">💡</div>
+    <div>
+      <strong>Try the demo:</strong> You can log in without registering. The backend auto-seeds a realistic
+      demo user (<code>demo@ledgerflow.app</code> / <code>Demo1234!</code>) with 4 months of transaction
+      history, budgets, and recurring rules every time the app starts on a fresh database.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 2. TECH STACK ═══════════════ -->
+<section id="stack">
+  <h2>2. Tech Stack</h2>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Layer</th><th>Technology</th><th>What it does in this project</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-indigo">Backend</span></td><td><strong>Spring Boot 3.3.4</strong></td><td>Web framework; wires up the whole server application automatically</td></tr>
+      <tr><td><span class="badge badge-indigo">Backend</span></td><td><strong>Spring Security</strong></td><td>Protects every API endpoint; handles JWT filter chain and CORS</td></tr>
+      <tr><td><span class="badge badge-indigo">Backend</span></td><td><strong>Spring Data JPA / Hibernate 6</strong></td><td>Maps Java classes to database tables; executes all SQL</td></tr>
+      <tr><td><span class="badge badge-indigo">Backend</span></td><td><strong>Flyway</strong></td><td>Runs <code>V1__init_schema.sql</code> automatically at startup to create/upgrade tables</td></tr>
+      <tr><td><span class="badge badge-indigo">Backend</span></td><td><strong>JJWT 0.12.6</strong></td><td>Generates and validates JWT access tokens</td></tr>
+      <tr><td><span class="badge badge-indigo">Backend</span></td><td><strong>SpringDoc OpenAPI 2.6</strong></td><td>Auto-generates Swagger UI at <code>/swagger-ui.html</code></td></tr>
+      <tr><td><span class="badge badge-indigo">Backend</span></td><td><strong>Spring Scheduler</strong></td><td>Runs recurring transaction job at 1 AM daily (<code>@Scheduled</code>)</td></tr>
+      <tr><td><span class="badge badge-sky">Database</span></td><td><strong>PostgreSQL 18</strong></td><td>Primary data store; running on port 5433</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>Next.js 15.1.6</strong></td><td>React framework; handles routing, SSR, and the backend API proxy</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>React 18 + TypeScript 5.7</strong></td><td>UI components and type safety</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>Tailwind CSS 3.4</strong></td><td>Utility-class styling; supports dark mode via <code>dark:</code> prefix</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>Axios 1.7</strong></td><td>HTTP client; centrally configured with auth interceptors</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>Recharts 2.15</strong></td><td>Bar, Line, and Pie charts on the dashboard</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>date-fns 4.1</strong></td><td>Date formatting helpers</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>react-hot-toast 2.5</strong></td><td>Success / error toast notifications</td></tr>
+      <tr><td><span class="badge badge-green">Frontend</span></td><td><strong>Lucide React</strong></td><td>Icon set used throughout the UI</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ═══════════════ 3. FOLDER STRUCTURE ═══════════════ -->
+<section id="structure">
+  <h2>3. Folder &amp; File Structure</h2>
+
+  <h3>Top-level workspace</h3>
+  <div class="card tree">
+<pre style="background:var(--code-bg);padding:20px 24px;border-radius:12px;">
+<span class="dir">expense-tracker/</span>                     ← repo root
+├── <span class="dir">backend/</span>                           ← Spring Boot server
+├── <span class="dir">frontend/</span>                          ← Next.js client
+├── .gitignore
+└── README.md
+</pre>
+  </div>
+
+  <h3>Backend structure</h3>
+  <div class="card tree">
+<pre style="background:var(--code-bg);padding:20px 24px;border-radius:12px;font-size:.8rem;">
+<span class="dir">backend/</span>
+├── pom.xml                                  <span class="note">Maven build file: Java version, all dependencies</span>
+├── mvnw.cmd                                 <span class="note">Maven wrapper script</span>
+└── <span class="dir">src/main/</span>
+    ├── <span class="dir">resources/</span>
+    │   ├── application.properties           <span class="note">DB URL, JWT secret, CORS, server port (8080)</span>
+    │   └── <span class="dir">db/migration/</span>
+    │       └── V1__init_schema.sql          <span class="note">Flyway DDL — creates all 6 tables + indexes</span>
+    └── <span class="dir">java/com/expensetracker/</span>
+        ├── ExpenseTrackerApplication.java   <span class="note">Entry point — @SpringBootApplication + @EnableScheduling</span>
+        ├── <span class="dir">config/</span>
+        │   └── DataSeeder.java              <span class="note">Seeds demo user + 4 months of data on first startup</span>
+        ├── <span class="dir">controller/</span>                        <span class="note">HTTP layer — receives requests, calls services</span>
+        │   ├── AuthController.java
+        │   ├── AccountController.java
+        │   ├── CategoryController.java
+        │   ├── TransactionController.java
+        │   ├── BudgetController.java
+        │   ├── RecurringController.java
+        │   └── AnalyticsController.java
+        ├── <span class="dir">service/</span>                           <span class="note">Business logic layer</span>
+        │   ├── AuthService.java
+        │   ├── AccountService.java
+        │   ├── CategoryService.java
+        │   ├── TransactionService.java
+        │   ├── BudgetService.java
+        │   ├── RecurringService.java
+        │   ├── AnalyticsService.java
+        │   └── WorkspaceBootstrapService.java
+        ├── <span class="dir">model/</span>                             <span class="note">JPA entities — maps to DB tables</span>
+        │   ├── User.java
+        │   ├── Account.java
+        │   ├── Category.java
+        │   ├── Transaction.java
+        │   ├── RecurringTransaction.java
+        │   ├── Budget.java
+        │   ├── TransactionType.java         <span class="note">Enum: EXPENSE | INCOME</span>
+        │   ├── AccountType.java             <span class="note">Enum: BANK | CASH | CREDIT_CARD | SAVINGS | E_WALLET</span>
+        │   └── RecurrenceFrequency.java     <span class="note">Enum: DAILY | WEEKLY | MONTHLY | YEARLY</span>
+        ├── <span class="dir">repository/</span>                        <span class="note">Data access layer — Spring Data JPA interfaces</span>
+        │   ├── UserRepository.java
+        │   ├── AccountRepository.java
+        │   ├── CategoryRepository.java
+        │   ├── TransactionRepository.java
+        │   ├── BudgetRepository.java
+        │   └── RecurringTransactionRepository.java
+        ├── <span class="dir">dto/</span>                               <span class="note">Data Transfer Objects — request/response shapes</span>
+        │   ├── AuthDtos.java
+        │   ├── AccountDtos.java
+        │   ├── CategoryRequest.java / CategoryResponse.java
+        │   ├── TransactionDtos.java
+        │   ├── BudgetDtos.java
+        │   ├── RecurringDtos.java
+        │   └── AnalyticsDtos.java
+        ├── <span class="dir">security/</span>
+        │   ├── SecurityConfig.java          <span class="note">Defines which endpoints are public vs protected</span>
+        │   ├── JwtService.java              <span class="note">Creates and validates JWT tokens</span>
+        │   ├── JwtAuthenticationFilter.java <span class="note">Reads JWT from every request header</span>
+        │   ├── UserPrincipal.java           <span class="note">Wraps User model for Spring Security</span>
+        │   └── CurrentUserService.java      <span class="note">Gets the logged-in user from the security context</span>
+        └── <span class="dir">exception/</span>
+            ├── GlobalExceptionHandler.java  <span class="note">Converts exceptions to JSON error responses</span>
+            ├── ResourceNotFoundException.java
+            ├── DuplicateResourceException.java
+            └── BadRequestException.java
+</pre>
+  </div>
+
+  <h3>Frontend structure</h3>
+  <div class="card tree">
+<pre style="background:var(--code-bg);padding:20px 24px;border-radius:12px;font-size:.8rem;">
+<span class="dir">frontend/</span>
+├── package.json                             <span class="note">npm dependencies and scripts (dev, build, start, lint)</span>
+├── next.config.mjs                          <span class="note">Proxy: /api/* → http://localhost:8080/api/*</span>
+├── tailwind.config.ts                       <span class="note">Dark mode, custom colors, content paths</span>
+├── tsconfig.json                            <span class="note">TypeScript compiler settings</span>
+└── <span class="dir">src/</span>
+    ├── index.css                            <span class="note">Tailwind directives + global CSS variables</span>
+    ├── <span class="dir">types/</span>
+    │   └── index.ts                         <span class="note">ALL TypeScript interfaces matching backend DTOs</span>
+    ├── <span class="dir">lib/</span>
+    │   ├── api.ts                           <span class="note">Axios client + all API call functions (auth, accounts, etc.)</span>
+    │   ├── format.ts                        <span class="note">formatCurrency(), formatCompactCurrency() helpers</span>
+    │   └── chartTheme.ts                    <span class="note">Recharts color/style config for light/dark mode</span>
+    ├── <span class="dir">context/</span>
+    │   ├── AuthContext.tsx                  <span class="note">React context: user state, login/logout/register</span>
+    │   └── ThemeContext.tsx                 <span class="note">React context: light/dark theme state</span>
+    ├── <span class="dir">components/</span>
+    │   ├── <span class="dir">auth/</span>
+    │   │   └── RequireAuth.tsx              <span class="note">Redirects to /login if not authenticated</span>
+    │   ├── <span class="dir">layout/</span>
+    │   │   ├── AppShell.tsx                 <span class="note">Page wrapper: sidebar + top bar + main content area</span>
+    │   │   └── Sidebar.tsx                  <span class="note">Left navigation with links to all pages</span>
+    │   ├── <span class="dir">transactions/</span>
+    │   │   └── TransactionForm.tsx          <span class="note">Reusable form for create/edit transactions</span>
+    │   ├── <span class="dir">providers/</span>
+    │   │   └── ClientProviders.tsx          <span class="note">Wraps app with ThemeProvider + AuthProvider + Toaster</span>
+    │   └── <span class="dir">ui/</span>                                <span class="note">Reusable atoms: Modal, StatCard, Spinner, EmptyState, etc.</span>
+    └── <span class="dir">app/</span>                                   <span class="note">Next.js App Router — each folder = one URL page</span>
+        ├── layout.tsx                       <span class="note">Root HTML layout; injects theme-flash-prevention script</span>
+        ├── globals.css
+        ├── page.tsx                         <span class="note">/ — Dashboard page</span>
+        ├── <span class="dir">login/</span>page.tsx                      <span class="note">/login</span>
+        ├── <span class="dir">register/</span>page.tsx                   <span class="note">/register</span>
+        ├── <span class="dir">transactions/</span>page.tsx               <span class="note">/transactions</span>
+        ├── <span class="dir">accounts/</span>page.tsx                   <span class="note">/accounts</span>
+        ├── <span class="dir">categories/</span>page.tsx                 <span class="note">/categories</span>
+        ├── <span class="dir">budgets/</span>page.tsx                    <span class="note">/budgets</span>
+        ├── <span class="dir">recurring/</span>page.tsx                  <span class="note">/recurring</span>
+        ├── <span class="dir">analytics/</span>page.tsx                  <span class="note">/analytics</span>
+        └── <span class="dir">settings/</span>page.tsx                   <span class="note">/settings</span>
+</pre>
+  </div>
+</section>
+
+<!-- ═══════════════ 4. ARCHITECTURE ═══════════════ -->
+<section id="architecture">
+  <h2>4. How It All Connects</h2>
+
+  <p>
+    Here is the complete journey of a request — from the moment a user clicks "Add Transaction"
+    in the browser to when the data is saved in the database and the UI updates.
+  </p>
+
+  <div class="flow">
+    <div class="flow-box accent">Browser<br/><small>localhost:3001</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box sky">Next.js<br/><small>Proxy /api/*</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box accent">Spring Boot<br/><small>localhost:8080</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">JwtFilter<br/><small>Validates token</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box amber">Controller<br/><small>Receives JSON</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box rose">Service<br/><small>Business logic</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">Repository<br/><small>SQL via JPA</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box sky">PostgreSQL<br/><small>Saves row</small></div>
+  </div>
+
+  <h3>Why Next.js proxies the API</h3>
+  <p>
+    The frontend's Axios client sends requests to <code>/api/...</code> (a relative URL with no hostname).
+    The Next.js rewrite rule in <code>next.config.mjs</code> forwards every <code>/api/*</code> request
+    to <code>http://localhost:8080/api/*</code> on the server side. This means:
+  </p>
+  <ul>
+    <li>The browser never talks directly to <code>localhost:8080</code> — it only talks to <code>localhost:3001</code>.</li>
+    <li>No CORS issues in production when both are on the same domain.</li>
+    <li>The backend URL is configurable via the <code>BACKEND_URL</code> environment variable.</li>
+  </ul>
+
+  <pre><code class="lang-javascript"><span class="cm">// frontend/next.config.mjs</span>
+<span class="kw">const</span> nextConfig = {
+  <span class="kw">async</span> rewrites() {
+    <span class="kw">const</span> backendUrl = process.env.BACKEND_URL || <span class="st">'http://localhost:8080'</span>;
+    <span class="kw">return</span> [{ source: <span class="st">'/api/:path*'</span>, destination: `${backendUrl}/api/:path*` }];
+  },
+};
+<span class="lang-tag">JS</span></code></pre>
+
+  <h3>Backend request pipeline (every request)</h3>
+  <ol class="steps">
+    <li>
+      <strong>HTTP Request arrives at port 8080</strong>
+      <span>Spring Boot's embedded Tomcat receives the raw HTTP request.</span>
+    </li>
+    <li>
+      <strong>JwtAuthenticationFilter runs first</strong>
+      <span>Reads the <code>Authorization: Bearer &lt;token&gt;</code> header. If valid, extracts the user's email, loads their <code>UserPrincipal</code> from the DB, and stores it in Spring's <code>SecurityContext</code>. If no token, the request continues unauthenticated.</span>
+    </li>
+    <li>
+      <strong>SecurityConfig authorization check</strong>
+      <span>Spring Security checks if the route is in the public whitelist (register, login, demo, health). If not, the user must be authenticated or they get a 401 response immediately.</span>
+    </li>
+    <li>
+      <strong>Controller method is called</strong>
+      <span>The correct <code>@RestController</code> method handles the route. Bean Validation (<code>@Valid</code>) runs on the request body — any constraint violation returns a 400 with field-level error messages.</span>
+    </li>
+    <li>
+      <strong>Service processes the business logic</strong>
+      <span>The service calls <code>CurrentUserService.getCurrentUserId()</code> to get the authenticated user's ID, ensures all queried data belongs to that user, then calls the repository.</span>
+    </li>
+    <li>
+      <strong>Repository executes SQL via JPA/Hibernate</strong>
+      <span>Spring Data auto-generates SQL for simple queries. Complex queries use <code>@Query</code> JPQL. Everything runs inside a <code>@Transactional</code> boundary.</span>
+    </li>
+    <li>
+      <strong>Response is serialized to JSON and returned</strong>
+      <span>Spring's Jackson library converts the DTO record to JSON. If any exception was thrown, <code>GlobalExceptionHandler</code> catches it and returns the appropriate HTTP status code.</span>
+    </li>
+  </ol>
+</section>
+
+<!-- ═══════════════ 5. DATABASE ═══════════════ -->
+<section id="database">
+  <h2>5. Database &amp; Schema</h2>
+
+  <p>
+    All tables are created by the Flyway migration script <code>V1__init_schema.sql</code>.
+    Flyway runs automatically every time Spring Boot starts and checks whether the migration
+    has already been applied. If the schema is already up to date, nothing changes.
+  </p>
+
+  <div class="callout callout-blue">
+    <div class="callout-icon">ℹ️</div>
+    <div>
+      <strong>What is Flyway?</strong> Think of it as "version control for your database." Each <code>V1__...</code> file
+      is a migration. Flyway records which migrations have run in a special <code>flyway_schema_history</code> table.
+      This ensures every developer has an identical database schema.
+    </div>
+  </div>
+
+  <h3>Entity Relationship Diagram</h3>
+  <div class="er-wrap">
+  <div class="er">
+    <div class="er-entity">
+      <div class="er-head">users</div>
+      <div class="er-row"><span class="pk">PK id</span></div>
+      <div class="er-row">full_name</div>
+      <div class="er-row">email (UNIQUE)</div>
+      <div class="er-row">password_hash</div>
+      <div class="er-row">currency</div>
+      <div class="er-row">monthly_income_goal</div>
+      <div class="er-row">avatar_color</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:.8rem;color:var(--muted);padding:0 8px;">
+      <span>1</span><span>⇓</span><span>many</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="er-entity">
+        <div class="er-head">accounts</div>
+        <div class="er-row"><span class="pk">PK id</span></div>
+        <div class="er-row"><span class="fk">FK user_id</span></div>
+        <div class="er-row">name, type</div>
+        <div class="er-row">balance, currency</div>
+        <div class="er-row">color, icon</div>
+        <div class="er-row">is_default</div>
+      </div>
+      <div class="er-entity">
+        <div class="er-head">categories</div>
+        <div class="er-row"><span class="pk">PK id</span></div>
+        <div class="er-row"><span class="fk">FK user_id</span></div>
+        <div class="er-row">name, type</div>
+        <div class="er-row">color, icon, description</div>
+        <div class="er-row"><small>UNIQUE(user_id,name,type)</small></div>
+      </div>
+      <div class="er-entity">
+        <div class="er-head">budgets</div>
+        <div class="er-row"><span class="pk">PK id</span></div>
+        <div class="er-row"><span class="fk">FK user_id</span></div>
+        <div class="er-row"><span class="fk">FK category_id</span></div>
+        <div class="er-row">amount_limit</div>
+        <div class="er-row">budget_month, budget_year</div>
+        <div class="er-row">alert_threshold_pct</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-left:16px;">
+      <div class="er-entity">
+        <div class="er-head">transactions</div>
+        <div class="er-row"><span class="pk">PK id</span></div>
+        <div class="er-row"><span class="fk">FK user_id</span></div>
+        <div class="er-row"><span class="fk">FK category_id</span></div>
+        <div class="er-row"><span class="fk">FK account_id (nullable)</span></div>
+        <div class="er-row"><span class="fk">FK recurring_id (nullable)</span></div>
+        <div class="er-row">type, amount, description</div>
+        <div class="er-row">date, merchant, tags</div>
+        <div class="er-row">payment_method, notes</div>
+      </div>
+      <div class="er-entity">
+        <div class="er-head">recurring_transactions</div>
+        <div class="er-row"><span class="pk">PK id</span></div>
+        <div class="er-row"><span class="fk">FK user_id</span></div>
+        <div class="er-row"><span class="fk">FK category_id</span></div>
+        <div class="er-row"><span class="fk">FK account_id (nullable)</span></div>
+        <div class="er-row">frequency, next_run_date</div>
+        <div class="er-row">last_run_date, active</div>
+        <div class="er-row">amount, description</div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <h3>Key design decisions</h3>
+  <ul>
+    <li><strong>Multi-tenant by user_id:</strong> Every table (except categories, which can be user-specific) has a <code>user_id</code> foreign key. Every service method filters by the logged-in user's ID, so users can never see each other's data.</li>
+    <li><strong>Account balance is a stored number:</strong> The <code>accounts.balance</code> column is updated by <code>AccountService.applyBalanceDelta()</code> every time a transaction is created, updated, or deleted. It is not computed by summing transactions.</li>
+    <li><strong>Soft delete not used:</strong> Deleting a transaction is a hard delete. The account balance is reversed before the row is deleted.</li>
+    <li><strong>Transactions can link back to their recurring rule:</strong> When the scheduler auto-creates a transaction from a recurring rule, it sets the <code>recurring_id</code> FK so you can trace its origin.</li>
+  </ul>
+
+  <h3>Database indexes</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Index name</th><th>Table</th><th>Columns</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>idx_transactions_user_date</code></td><td>transactions</td><td>user_id, date DESC</td><td>Fast transaction list per user ordered by date</td></tr>
+      <tr><td><code>idx_transactions_user_type_date</code></td><td>transactions</td><td>user_id, type, date DESC</td><td>Fast income/expense total queries</td></tr>
+      <tr><td><code>idx_transactions_category</code></td><td>transactions</td><td>category_id</td><td>Category breakdown analytics</td></tr>
+      <tr><td><code>idx_accounts_user</code></td><td>accounts</td><td>user_id</td><td>Fetch all accounts for a user</td></tr>
+      <tr><td><code>idx_budgets_user_period</code></td><td>budgets</td><td>user_id, budget_year, budget_month</td><td>Monthly budget lookup</td></tr>
+      <tr><td><code>idx_recurring_user_next</code></td><td>recurring_transactions</td><td>user_id, active, next_run_date</td><td>Scheduler finds all due rules efficiently</td></tr>
+      <tr><td><code>idx_categories_user_name_type</code></td><td>categories</td><td>user_id, LOWER(name), type</td><td>Prevents duplicate category names (case-insensitive)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ═══════════════ 6. SECURITY ═══════════════ -->
+<section id="security">
+  <h2>6. Authentication &amp; Security</h2>
+
+  <h3>How JWT authentication works</h3>
+  <p>
+    JWT stands for <em>JSON Web Token</em>. It is a small, digitally-signed string that the server
+    gives you after login. You include it in every future request to prove who you are — no session
+    or cookie needed.
+  </p>
+
+  <div class="flow" style="flex-direction:column;align-items:flex-start;gap:0;">
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;">
+      <div class="flow-box accent">User submits<br/>email + password</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box sky">POST /api/auth/login</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">AuthenticationManager<br/>checks BCrypt hash</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box amber">JwtService<br/>generates token</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box rose">Returns<br/>{ token, user }</div>
+    </div>
+    <div style="margin:12px 0 4px;font-size:.82rem;color:var(--muted)">On every subsequent request:</div>
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;">
+      <div class="flow-box accent">Request with<br/>Authorization: Bearer &lt;token&gt;</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">JwtAuthenticationFilter<br/>validates signature + expiry</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box sky">Sets user in<br/>SecurityContext</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box amber">Controller can call<br/>CurrentUserService</div>
+    </div>
+  </div>
+
+  <h3>Key security classes</h3>
+
+  <h4>JwtService.java</h4>
+  <p>Handles all token operations.</p>
+  <pre><code><span class="cm">// Generating a token after login</span>
+<span class="kw">public</span> <span class="cl">String</span> generateToken(<span class="cl">UserPrincipal</span> principal) {
+    <span class="kw">return</span> Jwts.builder()
+        .claims(<span class="cl">Map</span>.of(<span class="st">"uid"</span>, principal.getId(), <span class="st">"name"</span>, principal.getFullName()))
+        .subject(principal.getUsername())   <span class="cm">// subject = email</span>
+        .issuedAt(<span class="kw">new</span> <span class="cl">Date</span>())
+        .expiration(<span class="kw">new</span> <span class="cl">Date</span>(now + expirationMs))  <span class="cm">// default 24 hours</span>
+        .signWith(signingKey)               <span class="cm">// HMAC-SHA with secret key</span>
+        .compact();
+}
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h4>JwtAuthenticationFilter.java</h4>
+  <p>Runs <em>before every request</em>. Extends <code>OncePerRequestFilter</code> so it only runs once per request.</p>
+  <pre><code><span class="cm">// Simplified view of the filter logic</span>
+<span class="kw">String</span> authHeader = request.getHeader(<span class="st">"Authorization"</span>);
+<span class="kw">if</span> (authHeader == <span class="kw">null</span> || !authHeader.startsWith(<span class="st">"Bearer "</span>)) {
+    filterChain.doFilter(request, response);  <span class="cm">// No token → pass through</span>
+    <span class="kw">return</span>;
+}
+<span class="kw">String</span> token = authHeader.substring(7);    <span class="cm">// strip "Bearer " prefix</span>
+<span class="kw">String</span> username = jwtService.extractUsername(token);
+<span class="cm">// Load user from DB, validate token, set SecurityContext</span>
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h4>CurrentUserService.java</h4>
+  <p>Every service uses this to get the currently-logged-in user without passing user ID around manually.</p>
+  <pre><code><span class="kw">public</span> <span class="cl">Long</span> getCurrentUserId() {
+    <span class="cl">Authentication</span> auth = <span class="cl">SecurityContextHolder</span>.getContext().getAuthentication();
+    <span class="kw">return</span> ((<span class="cl">UserPrincipal</span>) auth.getPrincipal()).getId();
+    <span class="cm">// UserPrincipal wraps the User entity — getId() returns User.id</span>
+}
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h3>Public vs protected endpoints</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Endpoint</th><th>Access</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /api/auth/register</code></td><td><span class="badge badge-green">Public</span></td><td>New users must register without a token</td></tr>
+      <tr><td><code>POST /api/auth/login</code></td><td><span class="badge badge-green">Public</span></td><td>Getting a token requires no token</td></tr>
+      <tr><td><code>POST /api/auth/demo</code></td><td><span class="badge badge-green">Public</span></td><td>Demo login requires no credentials</td></tr>
+      <tr><td><code>GET /actuator/health</code></td><td><span class="badge badge-green">Public</span></td><td>Health checks for load balancers</td></tr>
+      <tr><td><code>GET /swagger-ui/**</code></td><td><span class="badge badge-green">Public</span></td><td>API documentation should be browsable</td></tr>
+      <tr><td>All other <code>/api/**</code></td><td><span class="badge badge-rose">JWT Required</span></td><td>Protected resources require authentication</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>CORS configuration</h3>
+  <p>
+    CORS (Cross-Origin Resource Sharing) is a browser rule that blocks requests from one domain to another
+    unless the server explicitly allows it. The backend whitelists:
+    <code>http://localhost:3000</code>, <code>http://localhost:3001</code>, <code>http://localhost:5173</code>.
+    You can override this with the <code>CORS_ALLOWED_ORIGINS</code> environment variable.
+  </p>
+  <div class="callout callout-amber">
+    <div class="callout-icon">⚠️</div>
+    <div>
+      <strong>Common 403 error:</strong> If the Next.js dev server starts on a port other than 3000/3001
+      (e.g. port 3002), you'll get a 403 on every API call. Add that port to <code>app.cors.allowed-origins</code>
+      in <code>application.properties</code> and restart the backend.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 7. BACKEND LAYERS ═══════════════ -->
+<section id="backend-layers">
+  <h2>7. Backend Layers Explained</h2>
+
+  <p>The backend follows a strict layered architecture. Each layer has one job and only talks to the layer directly below it.</p>
+
+  <div class="card-grid">
+    <div class="mini-card">
+      <div class="title">🌐 Controller Layer</div>
+      <div class="sub">Receives HTTP requests. Validates input with <code>@Valid</code>. Calls the Service. Returns HTTP responses. Never touches the database directly.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">⚙️ Service Layer</div>
+      <div class="sub">Contains all business rules. Gets the current user. Checks ownership. Performs calculations. Calls Repositories. Annotated with <code>@Transactional</code>.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">🗃️ Repository Layer</div>
+      <div class="sub">Spring Data JPA interfaces. Auto-generates SQL for simple methods. Complex aggregations use <code>@Query</code> JPQL. Never contains business logic.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">📦 Model Layer</div>
+      <div class="sub">Plain Java classes annotated with <code>@Entity</code>. Each class = one database table. Use <code>@PrePersist</code> / <code>@PreUpdate</code> to set timestamps.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">📬 DTO Layer</div>
+      <div class="sub">Java Records for request/response shapes. <strong>Never expose the entity directly</strong> — DTOs control exactly what goes in/out of the API.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">🚨 Exception Layer</div>
+      <div class="sub"><code>GlobalExceptionHandler</code> (<code>@RestControllerAdvice</code>) catches all exceptions thrown anywhere and converts them to clean JSON error responses.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 8. MODELS ═══════════════ -->
+<section id="models">
+  <h2>8. Data Models (Entities)</h2>
+
+  <h3>User.java — the <code>users</code> table</h3>
+  <pre><code><span class="an">@Entity</span>
+<span class="an">@Table</span>(name = <span class="st">"users"</span>)
+<span class="kw">public class</span> <span class="cl">User</span> {
+    <span class="an">@Id @GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="kw">private</span> <span class="cl">Long</span> id;              <span class="cm">// auto-increment primary key</span>
+
+    <span class="kw">private</span> <span class="cl">String</span> fullName;       <span class="cm">// "Alex Rivera"</span>
+    <span class="kw">private</span> <span class="cl">String</span> email;          <span class="cm">// UNIQUE — used as login username</span>
+    <span class="kw">private</span> <span class="cl">String</span> passwordHash;   <span class="cm">// BCrypt hash — NEVER the plaintext password</span>
+    <span class="kw">private</span> <span class="cl">String</span> currency;       <span class="cm">// "USD", "EUR" etc.</span>
+    <span class="kw">private</span> <span class="cl">BigDecimal</span> monthlyIncomeGoal;
+    <span class="kw">private</span> <span class="cl">String</span> avatarColor;    <span class="cm">// hex color like "#6366f1"</span>
+
+    <span class="an">@PrePersist</span> <span class="kw">void</span> onCreate() { createdAt = updatedAt = <span class="cl">LocalDateTime</span>.now(); }
+    <span class="an">@PreUpdate</span>  <span class="kw">void</span> onUpdate() { updatedAt = <span class="cl">LocalDateTime</span>.now(); }
+}
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h3>Transaction.java — the <code>transactions</code> table</h3>
+  <pre><code><span class="an">@Entity</span>
+<span class="kw">public class</span> <span class="cl">Transaction</span> {
+    <span class="an">@ManyToOne</span>(fetch = FetchType.LAZY, optional = <span class="kw">false</span>)
+    <span class="kw">private</span> <span class="cl">User</span> user;             <span class="cm">// owner — always scoped by this</span>
+
+    <span class="an">@ManyToOne</span>(fetch = FetchType.EAGER, optional = <span class="kw">false</span>)
+    <span class="kw">private</span> <span class="cl">Category</span> category;     <span class="cm">// EAGER: always needed in responses</span>
+
+    <span class="an">@ManyToOne</span>(fetch = FetchType.EAGER)
+    <span class="kw">private</span> <span class="cl">Account</span> account;        <span class="cm">// nullable — transaction may not link to an account</span>
+
+    <span class="an">@ManyToOne</span>(fetch = FetchType.LAZY)
+    <span class="kw">private</span> <span class="cl">RecurringTransaction</span> recurringTransaction;  <span class="cm">// set if auto-generated</span>
+
+    <span class="an">@Enumerated</span>(<span class="cl">EnumType</span>.STRING)
+    <span class="kw">private</span> <span class="cl">TransactionType</span> type;  <span class="cm">// EXPENSE | INCOME</span>
+
+    <span class="kw">private</span> <span class="cl">BigDecimal</span> amount;
+    <span class="kw">private</span> <span class="cl">String</span> description;
+    <span class="kw">private</span> <span class="cl">String</span> merchant;        <span class="cm">// optional "Starbucks"</span>
+    <span class="kw">private</span> <span class="cl">LocalDate</span> date;         <span class="cm">// the transaction DATE (not timestamp)</span>
+    <span class="kw">private</span> <span class="cl">String</span> paymentMethod;   <span class="cm">// "Credit Card", "Cash", etc.</span>
+    <span class="kw">private</span> <span class="cl">String</span> tags;            <span class="cm">// comma-separated: "food,work"</span>
+    <span class="kw">private</span> <span class="cl">String</span> notes;
+}
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h3>All models at a glance</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Model</th><th>Table</th><th>Key fields</th><th>Relationships</th></tr></thead>
+    <tbody>
+      <tr><td><code>User</code></td><td>users</td><td>id, email (unique), passwordHash, currency</td><td>Has many of everything</td></tr>
+      <tr><td><code>Account</code></td><td>accounts</td><td>name, type, balance, isDefault</td><td>Belongs to User</td></tr>
+      <tr><td><code>Category</code></td><td>categories</td><td>name, type (EXPENSE/INCOME), color, icon</td><td>Belongs to User; unique per (user, name, type)</td></tr>
+      <tr><td><code>Transaction</code></td><td>transactions</td><td>type, amount, date, description, tags</td><td>Belongs to User, Category, Account (optional), RecurringTransaction (optional)</td></tr>
+      <tr><td><code>RecurringTransaction</code></td><td>recurring_transactions</td><td>frequency, nextRunDate, active</td><td>Belongs to User, Category, Account (optional)</td></tr>
+      <tr><td><code>Budget</code></td><td>budgets</td><td>amountLimit, month, year, alertThresholdPct</td><td>Belongs to User, Category; unique per (user, category, month, year)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ═══════════════ 9. API REFERENCE ═══════════════ -->
+<section id="api">
+  <h2>9. REST API Reference</h2>
+
+  <p>All endpoints are prefixed with <code>/api</code>. All protected endpoints require <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+
+  <h3>Auth — <code>/api/auth</code></h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Body / Params</th><th>Returns</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">POST</span></td><td><code>/register</code></td><td>fullName, email, password, currency?</td><td>AuthResponse (token + user)</td></tr>
+      <tr><td><span class="badge badge-green">POST</span></td><td><code>/login</code></td><td>email, password</td><td>AuthResponse (token + user)</td></tr>
+      <tr><td><span class="badge badge-green">POST</span></td><td><code>/demo</code></td><td>none</td><td>AuthResponse for demo@ledgerflow.app</td></tr>
+      <tr><td><span class="badge badge-sky">GET</span></td><td><code>/me</code></td><td>JWT required</td><td>UserProfileResponse</td></tr>
+      <tr><td><span class="badge badge-amber">PUT</span></td><td><code>/profile</code></td><td>fullName, currency, monthlyIncomeGoal?, avatarColor?</td><td>UserProfileResponse</td></tr>
+      <tr><td><span class="badge badge-amber">PUT</span></td><td><code>/password</code></td><td>currentPassword, newPassword</td><td>204 No Content</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Transactions — <code>/api/transactions</code></h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-sky">GET</span></td><td><code>/</code></td><td>Query params: type, categoryId, accountId, startDate, endDate, keyword, minAmount, maxAmount, sortBy, sortDir, page (0-based), size (default 15)</td></tr>
+      <tr><td><span class="badge badge-sky">GET</span></td><td><code>/{id}</code></td><td>Single transaction</td></tr>
+      <tr><td><span class="badge badge-green">POST</span></td><td><code>/</code></td><td>Creates transaction + updates account balance. Returns 201.</td></tr>
+      <tr><td><span class="badge badge-amber">PUT</span></td><td><code>/{id}</code></td><td>Reverses old balance delta, applies new one</td></tr>
+      <tr><td><span class="badge badge-rose">DELETE</span></td><td><code>/{id}</code></td><td>Reverses balance delta, then deletes. Returns 204.</td></tr>
+      <tr><td><span class="badge badge-sky">GET</span></td><td><code>/export/csv</code></td><td>Same filter params. Downloads CSV file.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Budgets — <code>/api/budgets</code></h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-sky">GET</span></td><td><code>/</code></td><td>Params: <code>month</code> (1-12), <code>year</code>. Returns budgets with live spent/remaining amounts.</td></tr>
+      <tr><td><span class="badge badge-green">POST</span></td><td><code>/</code></td><td>categoryId, amountLimit, month, year, alertThresholdPct?. 409 if duplicate.</td></tr>
+      <tr><td><span class="badge badge-amber">PUT</span></td><td><code>/{id}</code></td><td>Update limit, threshold, or period</td></tr>
+      <tr><td><span class="badge badge-rose">DELETE</span></td><td><code>/{id}</code></td><td>204 No Content</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Recurring — <code>/api/recurring</code></h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-sky">GET</span></td><td><code>/</code></td><td>All recurring rules, ordered: active first, then by next run date</td></tr>
+      <tr><td><span class="badge badge-green">POST</span></td><td><code>/</code></td><td>Create a new rule</td></tr>
+      <tr><td><span class="badge badge-amber">PUT</span></td><td><code>/{id}</code></td><td>Update rule</td></tr>
+      <tr><td><span class="badge badge-indigo">PATCH</span></td><td><code>/{id}/toggle</code></td><td>Toggle active/paused state</td></tr>
+      <tr><td><span class="badge badge-green">POST</span></td><td><code>/{id}/run-now</code></td><td>Manually trigger the rule today</td></tr>
+      <tr><td><span class="badge badge-rose">DELETE</span></td><td><code>/{id}</code></td><td>Delete rule (does not delete generated transactions)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Analytics — <code>/api/analytics</code></h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-sky">GET</span></td><td><code>/overview</code></td><td>Params: startDate, endDate, year. Returns the mega-object with KPIs, charts, budgets, recent transactions, upcoming recurring.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Error response format</h3>
+  <pre><code><span class="cm">// All errors follow this JSON shape:</span>
+{
+  <span class="kv">"status"</span>: <span class="nu">404</span>,
+  <span class="kv">"message"</span>: <span class="st">"Transaction with id 42 not found"</span>,
+  <span class="kv">"timestamp"</span>: <span class="st">"2026-12-13T09:30:00"</span>
+}
+
+<span class="cm">// Validation errors (400) add a field-level map:</span>
+{
+  <span class="kv">"status"</span>: <span class="nu">400</span>,
+  <span class="kv">"message"</span>: <span class="st">"Validation failed"</span>,
+  <span class="kv">"errors"</span>: {
+    <span class="kv">"amount"</span>: <span class="st">"Amount must be greater than 0"</span>,
+    <span class="kv">"description"</span>: <span class="st">"Description is required"</span>
+  }
+}
+<span class="lang-tag">JSON</span></code></pre>
+</section>
+
+<!-- ═══════════════ 10. SERVICES ═══════════════ -->
+<section id="services">
+  <h2>10. Service Logic Deep Dive</h2>
+
+  <h3>AuthService — registration flow</h3>
+  <ol class="steps">
+    <li>
+      <strong>Check for duplicate email</strong>
+      <span>Calls <code>userRepository.existsByEmailIgnoreCase(email)</code>. Throws <code>DuplicateResourceException</code> (→ 409) if already taken.</span>
+    </li>
+    <li>
+      <strong>Hash the password</strong>
+      <span><code>passwordEncoder.encode(request.password())</code> produces a BCrypt hash. The plaintext password is never stored anywhere.</span>
+    </li>
+    <li>
+      <strong>Save the new User</strong>
+      <span>Creates a <code>User</code> entity and saves it to the <code>users</code> table.</span>
+    </li>
+    <li>
+      <strong>Bootstrap default workspace</strong>
+      <span>Calls <code>WorkspaceBootstrapService.initializeDefaultsForUser()</code> which creates 11 default categories (8 expense + 3 income) and 2 accounts (Main Checking + Cash Wallet) in a single batch insert each.</span>
+    </li>
+    <li>
+      <strong>Generate and return a JWT</strong>
+      <span>Calls <code>JwtService.generateToken()</code> and returns <code>AuthResponse</code> with the token and user profile.</span>
+    </li>
+  </ol>
+
+  <h3>TransactionService — creating a transaction</h3>
+  <pre><code><span class="kw">public</span> <span class="cl">TransactionResponse</span> createTransaction(<span class="cl">TransactionRequest</span> request) {
+    <span class="cl">User</span> user = currentUserService.getCurrentUser();
+
+    <span class="cm">// Verify category belongs to this user</span>
+    <span class="cl">Category</span> category = categoryRepository
+        .findByIdAndUserId(request.categoryId(), user.getId())
+        .orElseThrow(() -> <span class="cl">ResourceNotFoundException</span>.forCategory(request.categoryId()));
+
+    <span class="cm">// Account is optional</span>
+    <span class="cl">Account</span> account = <span class="kw">null</span>;
+    <span class="kw">if</span> (request.accountId() != <span class="kw">null</span>) {
+        account = accountRepository.findByIdAndUserId(request.accountId(), user.getId())
+            .orElseThrow(() -> <span class="cl">ResourceNotFoundException</span>.forAccount(request.accountId()));
+    }
+
+    <span class="cm">// Save transaction row</span>
+    <span class="cl">Transaction</span> saved = transactionRepository.save(t);
+
+    <span class="cm">// Update account balance: +amount for INCOME, -amount for EXPENSE</span>
+    accountService.applyBalanceDelta(account, t.getType(), t.getAmount(), <span class="kw">false</span>);
+
+    <span class="kw">return</span> mapToResponse(saved);
+}
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h3>AccountService — balance delta logic</h3>
+  <pre><code><span class="kw">public void</span> applyBalanceDelta(<span class="cl">Account</span> account, <span class="cl">TransactionType</span> type,
+                              <span class="cl">BigDecimal</span> amount, <span class="kw">boolean</span> reverse) {
+    <span class="kw">if</span> (account == <span class="kw">null</span> || amount == <span class="kw">null</span>) <span class="kw">return</span>;
+
+    <span class="cm">// INCOME adds to balance; EXPENSE subtracts</span>
+    <span class="cl">BigDecimal</span> signedDelta = (type == <span class="cl">TransactionType</span>.INCOME) ? amount : amount.negate();
+
+    <span class="cm">// When reverse=true (delete/update), flip the sign</span>
+    <span class="kw">if</span> (reverse) signedDelta = signedDelta.negate();
+
+    account.setBalance(account.getBalance().add(signedDelta));
+    accountRepository.save(account);
+}
+<span class="cm">// Update = reverse old delta, then apply new delta</span>
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h3>BudgetService — spent amount calculation</h3>
+  <pre><code><span class="cm">// For a given month/year, fetch all expense transactions and sum by category</span>
+<span class="cl">Map</span>&lt;<span class="cl">Long</span>, <span class="cl">BigDecimal</span>&gt; spentMap = <span class="kw">new</span> <span class="cl">HashMap</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="cl">Object</span>[] row : transactionRepository
+        .sumCategoryTotalsByDateBetween(userId, EXPENSE, start, end)) {
+    <span class="cl">Long</span> catId = ((Number) row[<span class="nu">0</span>]).longValue();
+    <span class="cl">BigDecimal</span> sum = (<span class="cl">BigDecimal</span>) row[<span class="nu">1</span>];
+    spentMap.put(catId, sum);
+}
+<span class="cm">// Budget status logic:</span>
+<span class="kw">if</span> (spent.compareTo(limit) > <span class="nu">0</span>)      status = <span class="st">"EXCEEDED"</span>;
+<span class="kw">else if</span> (pct >= alertThresholdPct)    status = <span class="st">"WARNING"</span>;
+<span class="kw">else</span>                                   status = <span class="st">"ON_TRACK"</span>;
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h3>RecurringService — the nightly scheduler</h3>
+  <pre><code><span class="an">@Scheduled</span>(cron = <span class="st">"0 0 1 * * *"</span>)   <span class="cm">// Every day at 1:00 AM</span>
+<span class="an">@Transactional</span>
+<span class="kw">public void</span> processDueRecurringTransactions() {
+    <span class="cl">LocalDate</span> today = <span class="cl">LocalDate</span>.now();
+    <span class="cm">// Find all ACTIVE rules whose nextRunDate is today or overdue</span>
+    <span class="cl">List</span>&lt;<span class="cl">RecurringTransaction</span>&gt; due =
+        recurringRepository.findByActiveTrueAndNextRunDateLessThanEqual(today);
+
+    <span class="kw">for</span> (<span class="cl">RecurringTransaction</span> rule : due) {
+        executeRule(rule, rule.getNextRunDate());
+        <span class="cm">// executeRule: creates a Transaction, adjusts balance,</span>
+        <span class="cm">// then advances nextRunDate by frequency (day/week/month/year)</span>
+    }
+}
+<span class="lang-tag">JAVA</span></code></pre>
+</section>
+
+<!-- ═══════════════ 11. FRONTEND ARCHITECTURE ═══════════════ -->
+<section id="frontend-arch">
+  <h2>11. Frontend Architecture</h2>
+
+  <p>
+    The frontend uses Next.js 15 with the <strong>App Router</strong>. Each folder inside <code>src/app/</code>
+    becomes a URL route automatically — no manual routing config needed.
+  </p>
+
+  <h3>Component hierarchy</h3>
+  <div class="card tree">
+<pre style="background:var(--code-bg);padding:20px 24px;border-radius:12px;font-size:.8rem;">
+RootLayout (app/layout.tsx)
+└── ClientProviders          ← 'use client' boundary
+    ├── ThemeProvider         ← manages light/dark state
+    ├── AuthProvider          ← manages user login state
+    └── Toaster               ← react-hot-toast notifications
+        └── [page content]
+            └── RequireAuth  ← redirects to /login if not logged in
+                └── AppShell ← sidebar + top bar layout wrapper
+                    └── [page-specific content]
+</pre>
+  </div>
+
+  <h3>Why <code>ClientProviders</code> exists</h3>
+  <p>
+    Next.js 15 renders components on the server by default. Context providers need access to browser APIs
+    (localStorage, window) so they must run on the client. The <code>'use client'</code> directive on
+    <code>ClientProviders</code> creates a "client boundary" — everything inside it runs in the browser.
+  </p>
+
+  <h3>Dark mode flash prevention</h3>
+  <p>
+    When a page loads, there is a brief moment before React hydrates where the wrong theme could flash.
+    The root layout injects a tiny inline script that runs <em>synchronously before the first paint</em>
+    and sets the <code>dark</code> class on <code>&lt;html&gt;</code> immediately.
+  </p>
+  <pre><code><span class="cm">// app/layout.tsx — runs before React even loads</span>
+<span class="kw">const</span> themeScript = `
+(function(){
+  <span class="kw">var</span> saved = localStorage.getItem('ledgerflow_theme');
+  <span class="kw">var</span> preferred = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark' : 'light');
+  <span class="kw">if</span> (preferred === 'dark') document.documentElement.classList.add('dark');
+})();
+`;
+<span class="lang-tag">TS</span></code></pre>
+</section>
+
+<!-- ═══════════════ 12. AUTH FLOW ═══════════════ -->
+<section id="auth-flow">
+  <h2>12. Frontend Auth Flow</h2>
+
+  <h3>AuthContext — the brain of frontend auth</h3>
+  <p>
+    <code>AuthContext.tsx</code> is a React Context that holds the logged-in user object and provides
+    login/logout/register functions to every component in the app.
+  </p>
+
+  <h3>How the app knows if you're logged in</h3>
+  <ol class="steps">
+    <li>
+      <strong>App starts</strong>
+      <span>The <code>AuthProvider</code> <code>useEffect</code> runs. It calls <code>getStoredToken()</code> to check if a JWT is in <code>localStorage</code> under the key <code>ledgerflow_token</code>.</span>
+    </li>
+    <li>
+      <strong>Token found → verify it</strong>
+      <span>Calls <code>GET /api/auth/me</code> with the token. If the backend returns a user profile, the user is logged in. If it returns 401 (expired/invalid), the token is cleared.</span>
+    </li>
+    <li>
+      <strong>RequireAuth guard</strong>
+      <span>Every protected page is wrapped in <code>&lt;RequireAuth&gt;</code>. While loading it shows a spinner. If <code>user === null</code> after loading, it redirects to <code>/login</code> using <code>router.replace()</code>.</span>
+    </li>
+    <li>
+      <strong>Login / Register</strong>
+      <span>Calls the backend API, receives <code>{ token, user }</code>, saves the token to localStorage via <code>setStoredToken()</code>, sets the user in React state, then navigates to <code>/</code>.</span>
+    </li>
+    <li>
+      <strong>Auto-logout on 401</strong>
+      <span>The Axios response interceptor watches every API response. If any call returns 401 and the user is not on the login page, it clears the token and redirects to <code>/login</code>.</span>
+    </li>
+  </ol>
+
+  <h3>Token storage lifecycle</h3>
+  <pre><code><span class="cm">// lib/api.ts — token helpers</span>
+<span class="kw">const</span> KEY = <span class="st">'ledgerflow_token'</span>;
+
+<span class="kw">export function</span> getStoredToken(): <span class="cl">string</span> | <span class="kw">null</span> {
+  <span class="kw">if</span> (typeof window === <span class="st">'undefined'</span>) <span class="kw">return null</span>; <span class="cm">// server-side safety</span>
+  <span class="kw">return</span> localStorage.getItem(KEY);
+}
+
+<span class="cm">// Axios interceptor: attach token to EVERY request automatically</span>
+apiClient.interceptors.request.use((config) => {
+  <span class="kw">const</span> token = getStoredToken();
+  <span class="kw">if</span> (token) config.headers.Authorization = `Bearer ${token}`;
+  <span class="kw">return</span> config;
+});
+<span class="lang-tag">TS</span></code></pre>
+</section>
+
+<!-- ═══════════════ 13. PAGES ═══════════════ -->
+<section id="pages">
+  <h2>13. Pages &amp; Components</h2>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>URL Path</th><th>File</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>app/page.tsx</td><td>Dashboard: KPI stats, monthly bar chart, expense pie chart, daily line chart, top categories, upcoming recurring, recent transactions</td></tr>
+      <tr><td><code>/login</code></td><td>app/login/page.tsx</td><td>Email + password form; Demo login button</td></tr>
+      <tr><td><code>/register</code></td><td>app/register/page.tsx</td><td>Full name, email, password, currency selector</td></tr>
+      <tr><td><code>/transactions</code></td><td>app/transactions/page.tsx</td><td>Paginated transaction list with full filter/search bar; CSV export; create/edit/delete modals</td></tr>
+      <tr><td><code>/accounts</code></td><td>app/accounts/page.tsx</td><td>Account cards with balance; create/edit/delete</td></tr>
+      <tr><td><code>/categories</code></td><td>app/categories/page.tsx</td><td>Expense and income category tabs; transaction count per category</td></tr>
+      <tr><td><code>/budgets</code></td><td>app/budgets/page.tsx</td><td>Month/year selector; budget cards with progress bars and ON_TRACK/WARNING/EXCEEDED status</td></tr>
+      <tr><td><code>/recurring</code></td><td>app/recurring/page.tsx</td><td>Recurring rules list; toggle active/pause; run-now; create/edit/delete</td></tr>
+      <tr><td><code>/analytics</code></td><td>app/analytics/page.tsx</td><td>Full analytics view with date range picker and all chart types</td></tr>
+      <tr><td><code>/settings</code></td><td>app/settings/page.tsx</td><td>Update profile, change password, theme toggle</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Key reusable components</h3>
+  <div class="card-grid">
+    <div class="mini-card">
+      <div class="title"><code>AppShell.tsx</code></div>
+      <div class="sub">Page layout wrapper. Renders the <code>Sidebar</code> on the left, a sticky top bar with page title and action buttons on the right, and the main content area in the center.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title"><code>RequireAuth.tsx</code></div>
+      <div class="sub">Route guard. While auth state is loading → shows spinner. If not logged in after load → redirects to <code>/login</code>. If logged in → renders children.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title"><code>TransactionForm.tsx</code></div>
+      <div class="sub">Reusable form for both creating and editing transactions. Loads categories and accounts from the API for the dropdowns.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title"><code>StatCard.tsx</code></div>
+      <div class="sub">KPI tile on the dashboard: title, big value, icon, optional trend arrow with percentage change vs last period.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title"><code>Modal.tsx</code></div>
+      <div class="sub">Accessible dialog with backdrop. Accepts <code>open</code>, <code>onClose</code>, <code>title</code>, <code>size</code> props. Used for all create/edit forms.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title"><code>EmptyState.tsx</code></div>
+      <div class="sub">Shown when a list has no items. Accepts custom icon, title, description, and optional action button.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 14. API CLIENT ═══════════════ -->
+<section id="api-client">
+  <h2>14. Frontend API Client</h2>
+
+  <p>
+    All API calls go through <code>src/lib/api.ts</code>. It exports one configured Axios instance
+    (<code>apiClient</code>) and multiple typed API objects, one per backend feature.
+  </p>
+
+  <pre><code><span class="cm">// lib/api.ts — the central Axios instance</span>
+<span class="kw">export const</span> apiClient = axios.create({
+  baseURL: <span class="st">'/api'</span>,               <span class="cm">// All requests go to /api/... (proxied to :8080)</span>
+  headers: { <span class="st">'Content-Type'</span>: <span class="st">'application/json'</span> },
+  timeout: <span class="nu">15000</span>,                 <span class="cm">// 15 second timeout</span>
+});
+
+<span class="cm">// Typed API objects — example usage in a component:</span>
+<span class="kw">const</span> transactions = <span class="kw">await</span> transactionsApi.list({ type: <span class="st">'EXPENSE'</span>, page: <span class="nu">0</span>, size: <span class="nu">15</span> });
+<span class="kw">const</span> newTx = <span class="kw">await</span> transactionsApi.create({ type: <span class="st">'EXPENSE'</span>, amount: <span class="nu">42.50</span>, ... });
+<span class="kw">await</span> transactionsApi.remove(<span class="nu">123</span>);     <span class="cm">// DELETE /api/transactions/123</span>
+<span class="kw">await</span> transactionsApi.exportCsv({});   <span class="cm">// triggers browser file download</span>
+
+<span class="kw">const</span> overview = <span class="kw">await</span> analyticsApi.overview({ startDate: <span class="st">'2026-12-01'</span>, endDate: <span class="st">'2026-12-13'</span> });
+<span class="lang-tag">TS</span></code></pre>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Export</th><th>Methods</th></tr></thead>
+    <tbody>
+      <tr><td><code>authApi</code></td><td>register, login, demo, me, updateProfile, changePassword</td></tr>
+      <tr><td><code>accountsApi</code></td><td>list, create, update, remove</td></tr>
+      <tr><td><code>categoriesApi</code></td><td>list(type?), create, update, remove</td></tr>
+      <tr><td><code>transactionsApi</code></td><td>list(filters), create, update, remove, exportCsv</td></tr>
+      <tr><td><code>budgetsApi</code></td><td>list(month, year), create, update, remove</td></tr>
+      <tr><td><code>recurringApi</code></td><td>list, create, update, toggle, runNow, remove</td></tr>
+      <tr><td><code>analyticsApi</code></td><td>overview(params)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ═══════════════ 15. FEATURES ═══════════════ -->
+<section id="feat-transactions">
+  <h2>15. Feature: Transactions</h2>
+
+  <p>Transactions are the core of the app. They record every financial event (income or expense).</p>
+
+  <h3>Creating a transaction — full lifecycle</h3>
+  <div class="flow" style="flex-wrap:wrap;">
+    <div class="flow-box accent">User fills form<br/><small>type, amount, date, category…</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box sky">POST /api/transactions<br/><small>JSON body</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">@Valid checks<br/><small>amount>0, description 2-255 chars…</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box amber">Service saves row<br/><small>transactionRepository.save(t)</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box rose">Balance updated<br/><small>applyBalanceDelta(account, type, amount, false)</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">TransactionResponse<br/><small>201 Created</small></div>
+  </div>
+
+  <h3>Filtering and search</h3>
+  <p>
+    The <code>GET /api/transactions</code> endpoint supports dynamic filtering via JPA
+    <code>Specification</code>. All filters are optional and combinable:
+  </p>
+  <pre><code><span class="cm">// TransactionService.buildSpec() — builds a dynamic WHERE clause</span>
+<span class="kw">if</span> (keyword != <span class="kw">null</span>) {
+    <span class="cl">String</span> pattern = <span class="st">"%" + keyword.trim().toLowerCase() + "%"</span>;
+    predicates.add(cb.or(
+        cb.like(cb.lower(root.get(<span class="st">"description"</span>)), pattern),
+        cb.like(cb.lower(cb.coalesce(root.get(<span class="st">"merchant"</span>), <span class="st">""</span>)), pattern),
+        cb.like(cb.lower(cb.coalesce(root.get(<span class="st">"tags"</span>), <span class="st">""</span>)), pattern),
+        cb.like(cb.lower(cb.coalesce(root.get(<span class="st">"notes"</span>), <span class="st">""</span>)), pattern)
+    ));  <span class="cm">// searches description, merchant, tags, AND notes simultaneously</span>
+}
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <h3>CSV export</h3>
+  <p>
+    The <code>GET /api/transactions/export/csv</code> endpoint accepts the same filter parameters as the
+    list endpoint, loads all matching transactions (no pagination), and streams back a UTF-8 CSV file.
+    The frontend triggers the download by creating a hidden <code>&lt;a&gt;</code> tag and clicking it programmatically.
+  </p>
+</section>
+
+<section id="feat-budgets">
+  <h2>16. Feature: Budgets</h2>
+
+  <p>
+    Budgets set a monthly spending limit per category. The app computes how much has been spent in real
+    time by aggregating matching expense transactions.
+  </p>
+
+  <h3>How the budget status is calculated</h3>
+  <pre><code><span class="cm">// BudgetService.toResponse()</span>
+<span class="kw">double</span> pct = spent / limit * 100;
+
+<span class="kw">if</span> (spent > limit)         status = <span class="st">"EXCEEDED"</span>;   <span class="cm">// over budget</span>
+<span class="kw">else if</span> (pct >= threshold) status = <span class="st">"WARNING"</span>;    <span class="cm">// default threshold = 80%</span>
+<span class="kw">else</span>                        status = <span class="st">"ON_TRACK"</span>;
+<span class="lang-tag">JAVA</span></code></pre>
+
+  <p>
+    The <code>alertThresholdPct</code> field (default 80) is per budget — you can set it to 90 for rent
+    (you expect to use it fully) and 60 for dining (you want an early warning).
+  </p>
+  <p>
+    The unique constraint <code>uq_budget_user_cat_period</code> prevents creating two budgets for the
+    same category in the same month. If you try, the backend returns 409 Conflict.
+  </p>
+</section>
+
+<section id="feat-recurring">
+  <h2>17. Feature: Recurring Transactions</h2>
+
+  <p>
+    A recurring rule is a template that automatically creates a real <code>Transaction</code> on a schedule.
+    Think of it as "salary deposit on the 1st of every month" or "Netflix charge every month."
+  </p>
+
+  <h3>How the scheduler works</h3>
+  <ol class="steps">
+    <li>
+      <strong>Scheduler fires at 1:00 AM every day</strong>
+      <span>Spring's <code>@Scheduled(cron = "0 0 1 * * *")</code> triggers <code>RecurringService.processDueRecurringTransactions()</code>.</span>
+    </li>
+    <li>
+      <strong>Find all due rules</strong>
+      <span>Queries for all rules where <code>active = true</code> AND <code>nextRunDate &lt;= today</code>. If a rule was missed (e.g., server was down), it will be caught on the next run.</span>
+    </li>
+    <li>
+      <strong>Execute each rule</strong>
+      <span>Creates a real <code>Transaction</code> row with <code>paymentMethod = "Recurring Auto-Post"</code> and sets <code>recurring_id</code> to link it back to the rule.</span>
+    </li>
+    <li>
+      <strong>Advance the schedule</strong>
+      <span>Updates <code>lastRunDate = txDate</code> and advances <code>nextRunDate</code> by the frequency: +1 day / +1 week / +1 month / +1 year.</span>
+    </li>
+  </ol>
+
+  <h3>Manual execution</h3>
+  <p>
+    The "Run Now" button calls <code>POST /api/recurring/{id}/run-now</code>.
+    This calls <code>executeRule(rule, LocalDate.now())</code> immediately — the transaction date will be today.
+    The <code>nextRunDate</code> still advances normally.
+  </p>
+</section>
+
+<section id="feat-analytics">
+  <h2>18. Feature: Analytics Dashboard</h2>
+
+  <p>
+    The <code>GET /api/analytics/overview</code> endpoint returns one large JSON object containing
+    all data needed to render the entire dashboard in a single API call.
+  </p>
+
+  <h3>What <code>AnalyticsOverviewResponse</code> contains</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>totalBalance</code></td><td>number</td><td>Sum of all account balances (stored values)</td></tr>
+      <tr><td><code>periodIncome</code></td><td>number</td><td>Total income in the selected date range</td></tr>
+      <tr><td><code>periodExpense</code></td><td>number</td><td>Total expenses in the selected date range</td></tr>
+      <tr><td><code>netSavings</code></td><td>number</td><td>periodIncome − periodExpense</td></tr>
+      <tr><td><code>savingsRatePct</code></td><td>number</td><td>(netSavings / periodIncome) × 100</td></tr>
+      <tr><td><code>incomeChangePct</code></td><td>number|null</td><td>% change vs the equivalent previous period</td></tr>
+      <tr><td><code>expenseChangePct</code></td><td>number|null</td><td>% change vs the equivalent previous period</td></tr>
+      <tr><td><code>categoryBreakdowns</code></td><td>array</td><td>Each expense category with total, count, % of total</td></tr>
+      <tr><td><code>monthlyCashflow</code></td><td>array</td><td>12 months × income/expense/net for the selected year</td></tr>
+      <tr><td><code>dailyTrend</code></td><td>array</td><td>Daily income and expense points; all days if span ≤ 62, otherwise only days with transactions</td></tr>
+      <tr><td><code>budgetHealth</code></td><td>array</td><td>Budgets for the month of <code>endDate</code></td></tr>
+      <tr><td><code>recentTransactions</code></td><td>array</td><td>Last 6 transactions across all time</td></tr>
+      <tr><td><code>upcomingRecurring</code></td><td>array</td><td>Next 5 active recurring rules by nextRunDate</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Charts rendered on the dashboard</h3>
+  <div class="card-grid">
+    <div class="mini-card">
+      <div class="title">📊 Monthly Cashflow Bar Chart</div>
+      <div class="sub">Grouped bars per month of the year. Green = income, Red = expense. Data: <code>monthlyCashflow</code> array.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">🥧 Expense Pie Chart</div>
+      <div class="sub">Donut chart showing what % of expenses went to each category this period. Each slice uses the category's own color.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">📈 Daily Spending Line Chart</div>
+      <div class="sub">Day-by-day expense line for the current month. Useful to spot overspending days.</div>
+    </div>
+    <div class="mini-card">
+      <div class="title">🏆 Top Categories List</div>
+      <div class="sub">Top 6 categories ranked by total spend with colored dots and percentage badges.</div>
+    </div>
+  </div>
+</section>
+
+<section id="feat-accounts">
+  <h2>19. Feature: Accounts</h2>
+
+  <p>
+    Accounts represent where your money lives: bank accounts, credit cards, cash, savings,
+    or digital wallets. Each account has a live balance that updates automatically with every transaction.
+  </p>
+
+  <h3>Account types</h3>
+  <div class="card-grid">
+    <div class="mini-card"><div class="title">BANK</div><div class="sub">Checking or current bank account</div></div>
+    <div class="mini-card"><div class="title">CASH</div><div class="sub">Physical cash wallet</div></div>
+    <div class="mini-card"><div class="title">CREDIT_CARD</div><div class="sub">Credit card (balance can be negative — represents debt)</div></div>
+    <div class="mini-card"><div class="title">SAVINGS</div><div class="sub">Savings or investment account</div></div>
+    <div class="mini-card"><div class="title">E_WALLET</div><div class="sub">PayPal, M-Pesa, Venmo, etc.</div></div>
+  </div>
+
+  <p>
+    The <code>isDefault</code> flag marks one account as the pre-selected option in transaction forms.
+    Setting a new default automatically clears the flag on the previous default.
+  </p>
+</section>
+
+<section id="data-seeder">
+  <h2>20. Demo Data Seeder</h2>
+
+  <p>
+    <code>DataSeeder.java</code> is a <code>@Component</code> that implements Spring's
+    <code>CommandLineRunner</code> interface — it runs once every time the application starts.
+  </p>
+
+  <div class="callout callout-blue">
+    <div class="callout-icon">ℹ️</div>
+    <div>
+      The seeder is <strong>idempotent</strong>: it checks <code>if (userRepository.existsByEmailIgnoreCase("demo@ledgerflow.app"))</code>
+      at the top. If the demo user already exists, it does nothing. So it only seeds data on a fresh database.
+    </div>
+  </div>
+
+  <h3>What gets seeded</h3>
+  <ul>
+    <li><strong>1 demo user</strong>: Alex Rivera, <code>demo@ledgerflow.app</code>, password <code>Demo1234!</code></li>
+    <li><strong>4 accounts</strong>: Chase Checking, Sapphire Reserve (credit card), High-Yield Savings, Cash Wallet</li>
+    <li><strong>11 categories</strong>: 8 expense + 3 income, each with color and icon</li>
+    <li><strong>~60+ transactions</strong> spanning 4 months of realistic history (grocery runs, dining, rent, salary, etc.)</li>
+    <li><strong>6 budgets</strong> for the current month with varying statuses (ON_TRACK, WARNING, EXCEEDED)</li>
+    <li><strong>5 recurring rules</strong>: Rent, Salary, Netflix, Internet, Gym membership</li>
+  </ul>
+
+  <p>The seeder is excluded from tests via <code>@Profile("!test")</code> — it won't run when tests use the <code>test</code> Spring profile.</p>
+</section>
+
+<!-- ═══════════════ CONFIGURATION ═══════════════ -->
+<section id="config">
+  <h2>21. Configuration Reference</h2>
+
+  <h3>Backend — <code>application.properties</code></h3>
+  <pre><code><span class="cm"># Server port</span>
+server.port=8080
+
+<span class="cm"># PostgreSQL — override via environment variables</span>
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5433/expense_tracker_db}
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD:Isa*384#}
+
+<span class="cm"># Hibernate — only validates schema (Flyway owns DDL)</span>
+spring.jpa.hibernate.ddl-auto=validate
+
+<span class="cm"># JWT</span>
+app.jwt.secret=${JWT_SECRET:ledgerflow-super-secure-development-jwt-secret-key-2026-change-in-prod}
+app.jwt.expiration-ms=${JWT_EXPIRATION_MS:86400000}   <span class="cm"># 24 hours</span>
+
+<span class="cm"># CORS origins (comma-separated)</span>
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:5173}
+<span class="lang-tag">PROPERTIES</span></code></pre>
+
+  <h3>Frontend environment variables</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>Where used</th></tr></thead>
+    <tbody>
+      <tr><td><code>BACKEND_URL</code></td><td><code>http://localhost:8080</code></td><td><code>next.config.mjs</code> — the destination of the API proxy rewrite</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Set in a <code>.env.local</code> file for local development or in your hosting platform's environment settings for production.</p>
+
+  <h3>Running the project</h3>
+  <pre><code><span class="cm"># Start the backend (from /backend directory)</span>
+mvn spring-boot:run
+
+<span class="cm"># Start the frontend (from /frontend directory)</span>
+npm run dev
+
+<span class="cm"># Build frontend for production</span>
+npm run build
+npm start
+<span class="lang-tag">SHELL</span></code></pre>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Service</th><th>URL</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td><a href="http://localhost:3001" target="_blank">http://localhost:3001</a></td></tr>
+      <tr><td>Backend API</td><td><a href="http://localhost:8080" target="_blank">http://localhost:8080</a></td></tr>
+      <tr><td>Swagger UI</td><td><a href="http://localhost:8080/swagger-ui.html" target="_blank">http://localhost:8080/swagger-ui.html</a></td></tr>
+      <tr><td>Health Check</td><td><a href="http://localhost:8080/actuator/health" target="_blank">http://localhost:8080/actuator/health</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ═══════════════ GLOSSARY ═══════════════ -->
+<section id="glossary">
+  <h2>22. Glossary</h2>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><strong>JWT</strong></td><td>JSON Web Token — a digitally-signed string the server gives you after login. You include it in every future request to prove who you are.</td></tr>
+      <tr><td><strong>BCrypt</strong></td><td>A one-way password hashing algorithm. The original password cannot be recovered from the hash. Login works by hashing the submitted password and comparing with the stored hash.</td></tr>
+      <tr><td><strong>Flyway</strong></td><td>A database migration tool. It runs <code>.sql</code> files in order and tracks which ones have been applied. Ensures consistent schema across all environments.</td></tr>
+      <tr><td><strong>JPA / Hibernate</strong></td><td>JPA is the Java standard for mapping objects to database tables. Hibernate is the most popular implementation. Spring Data JPA wraps it to auto-generate SQL from method names.</td></tr>
+      <tr><td><strong>@Transactional</strong></td><td>A Spring annotation that wraps a method in a database transaction. If the method throws an exception, all database changes inside it are automatically rolled back.</td></tr>
+      <tr><td><strong>@Entity</strong></td><td>Marks a Java class as a database table mapping. Hibernate reads it and knows which table, columns, and relationships to work with.</td></tr>
+      <tr><td><strong>DTO (Data Transfer Object)</strong></td><td>A plain object used to shape data going into or out of the API. Separates your internal entity from what the outside world sees.</td></tr>
+      <tr><td><strong>Record (Java)</strong></td><td>A compact Java class that holds immutable data. Used for all DTOs in this project: <code>public record AuthResponse(String token, ...)</code>.</td></tr>
+      <tr><td><strong>Specification (JPA)</strong></td><td>A pattern for building dynamic SQL WHERE clauses in Java code. Used in <code>TransactionService.buildSpec()</code> to combine optional filters.</td></tr>
+      <tr><td><strong>CORS</strong></td><td>Cross-Origin Resource Sharing — a browser security rule that blocks API calls to a different domain/port unless the server explicitly allows it.</td></tr>
+      <tr><td><strong>React Context</strong></td><td>A React mechanism to share data (like the logged-in user) across all components without manually passing props down every level.</td></tr>
+      <tr><td><strong>Next.js App Router</strong></td><td>Next.js 13+ routing system where <code>app/transactions/page.tsx</code> automatically becomes the <code>/transactions</code> URL. No manual route registration.</td></tr>
+      <tr><td><strong>Axios interceptor</strong></td><td>A function that runs on every request or response before your code sees it. Used here to attach the JWT token to every outgoing request and to handle 401 errors globally.</td></tr>
+      <tr><td><strong>Server-side rendering (SSR)</strong></td><td>Next.js renders pages on the server before sending HTML to the browser. This app uses <code>'use client'</code> for interactive components, keeping SSR for the shell.</td></tr>
+      <tr><td><strong>Tailwind dark:</strong></td><td>When <code>class="dark"</code> is on <code>&lt;html&gt;</code>, Tailwind's <code>dark:bg-slate-900</code> classes activate automatically. The <code>ThemeContext</code> toggles this class.</td></tr>
+      <tr><td><strong>BigDecimal</strong></td><td>Java type for exact decimal arithmetic. Used for all money values to avoid floating-point rounding errors (e.g., <code>0.1 + 0.2 ≠ 0.3</code> in floating point).</td></tr>
+      <tr><td><strong>@Profile("!test")</strong></td><td>Makes a Spring bean inactive when the application runs with the <code>test</code> profile. Prevents the demo data seeder from running during unit tests.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout callout-green" style="margin-top:2rem;">
+    <div class="callout-icon">✅</div>
+    <div>
+      <strong>You now have a complete map of this codebase.</strong> Every layer, every file,
+      every important method, and every data flow is documented here from actual source code.
+      Refer back to any section whenever you need to understand or extend a feature.
+    </div>
+  </div>
+
+  <p style="text-align:center;color:var(--muted);font-size:.82rem;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+    LedgerFlow Project Documentation &nbsp;·&nbsp; Generated December 2026 &nbsp;·&nbsp; v2.0.0
+  </p>
+</section>
+
+</main>
+
+<script>
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('#nav a');
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`#nav a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

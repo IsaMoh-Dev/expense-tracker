@@ -1,13 +1,11 @@
 # ── Java / Maven ──────────────────────────────────────
 target/
 *.class
-*.jar
 *.war
-.mvn/wrapper/maven-wrapper.jar
 
 # ── Spring Boot ───────────────────────────────────────
-# Never commit secrets — DB password lives here
-backend/src/main/resources/application.properties
+# application.properties is committed (secrets use env vars — no hardcoded values)
+# application.properties is NOT gitignored — Render needs it
 
 # ── Node / React ──────────────────────────────────────
 node_modules/
