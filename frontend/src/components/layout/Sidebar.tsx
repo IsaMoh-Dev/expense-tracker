@@ -59,7 +59,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
           <TrendingUp size={20} />
         </div>
         <div>
-          <p className="font-bold text-slate-900 dark:text-slate-100 leading-none">LedgerFlow</p>
+          <p className="font-bold text-slate-900 dark:text-slate-100 leading-none">CashFlow</p>
           <p className="text-xs text-slate-500 dark:text-slate-500 mt-0.5">Personal Finance</p>
         </div>
         {onClose && (

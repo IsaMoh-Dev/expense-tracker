@@ -16,7 +16,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('light');
 
   useEffect(() => {
-    const saved = localStorage.getItem('ledgerflow_theme') as Theme | null;
+    const saved = localStorage.getItem('cashflow_theme') as Theme | null;
     const preferred =
       saved ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     setThemeState(preferred);
@@ -25,7 +25,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = (next: Theme) => {
     setThemeState(next);
-    localStorage.setItem('ledgerflow_theme', next);
+    localStorage.setItem('cashflow_theme', next);
     document.documentElement.classList.toggle('dark', next === 'dark');
   };
 

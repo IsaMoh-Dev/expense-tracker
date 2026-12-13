@@ -18,7 +18,7 @@ import type {
   UserProfile,
 } from '@/types';
 
-const TOKEN_STORAGE_KEY = 'ledgerflow_token';
+const TOKEN_STORAGE_KEY = 'cashflow_token';
 
 export function getStoredToken(): string | null {
   if (typeof window === 'undefined') return null;
@@ -53,9 +53,9 @@ apiClient.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401 && typeof window !== 'undefined') {
       const path = window.location.pathname;
-      if (path !== '/login' && path !== '/register') {
+      if (path !== '/') {
         setStoredToken(null);
-        window.location.href = '/login';
+        window.location.href = '/';
       }
     }
     return Promise.reject(err);

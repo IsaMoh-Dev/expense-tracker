@@ -3,7 +3,7 @@ import './globals.css';
 import { ClientProviders } from '@/components/providers/ClientProviders';
 
 export const metadata: Metadata = {
-  title: 'LedgerFlow — Personal Finance',
+  title: 'CashFlow — Personal Finance',
   description: 'Track your income, expenses, budgets and financial goals',
 };
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const themeScript = `
 (function(){
   try {
-    var saved = localStorage.getItem('ledgerflow_theme');
+    var saved = localStorage.getItem('cashflow_theme');
     var preferred = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     if (preferred === 'dark') document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');

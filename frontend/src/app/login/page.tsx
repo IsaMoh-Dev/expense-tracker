@@ -52,7 +52,7 @@ export default function LoginPage() {
           <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-glow mb-4">
             <TrendingUp size={28} />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">LedgerFlow</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">CashFlow</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in to your account</p>
         </div>
 
