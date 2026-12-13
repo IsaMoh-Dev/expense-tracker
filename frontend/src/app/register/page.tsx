@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { TrendingUp, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { getApiErrorMessage, SUPPORTED_CURRENCIES } from '@/lib/format';
+import { getApiErrorMessage } from '@/lib/format';
 import toast from 'react-hot-toast';
 import { Spinner } from '@/components/ui/Spinner';
 
@@ -13,7 +13,6 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [currency, setCurrency] = useState('USD');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -33,7 +32,7 @@ export default function RegisterPage() {
     setErrors({});
     setLoading(true);
     try {
-      await register(fullName, email, password, currency);
+      await register(fullName, email, password, 'USD');
       toast.success('Account created!');
     } catch (err) {
       setErrors({ form: getApiErrorMessage(err, 'Registration failed.') });
@@ -102,18 +101,6 @@ export default function RegisterPage() {
                 </button>
               </div>
               {errors.password && <p className="form-error">{errors.password}</p>}
-            </div>
-            <div>
-              <label className="form-label">Currency</label>
-              <select
-                className="form-input"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
-                {SUPPORTED_CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>{c.label}</option>
-                ))}
-              </select>
             </div>
             <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
               {loading && <Spinner size="sm" />} Create account

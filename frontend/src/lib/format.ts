@@ -49,6 +49,7 @@ export function getApiErrorMessage(err: unknown, fallback = 'Something went wron
 }
 
 export const SUPPORTED_CURRENCIES = [
+  { code: 'ETB', label: 'ETB — Ethiopian Birr (Br)' },
   { code: 'USD', label: 'USD — US Dollar ($)' },
   { code: 'EUR', label: 'EUR — Euro (€)' },
   { code: 'GBP', label: 'GBP — British Pound (£)' },
