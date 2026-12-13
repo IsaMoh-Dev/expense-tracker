@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, ArrowLeftRight, Tag, PieChart,
-  BarChart3, Settings, LogOut, X, TrendingUp,
+  BarChart3, Settings, LogOut, X,
   Wallet, Repeat,
 } from 'lucide-react';
 import { cn } from '@/lib/format';
 import { useAuth } from '@/context/AuthContext';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 const NAV = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -55,13 +56,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
     <div className="flex h-full flex-col">
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-5 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-500/30">
-          <TrendingUp size={20} />
-        </div>
-        <div>
-          <p className="font-bold text-slate-900 dark:text-slate-100 leading-none">CashFlow</p>
-          <p className="text-xs text-slate-500 dark:text-slate-500 mt-0.5">Personal Finance</p>
-        </div>
+        <BrandLogo size="sm" />
         {onClose && (
           <button onClick={onClose} className="ml-auto btn-ghost p-1.5 lg:hidden">
             <X size={18} />

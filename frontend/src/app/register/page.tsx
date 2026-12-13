@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { TrendingUp, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { getApiErrorMessage } from '@/lib/format';
 import toast from 'react-hot-toast';
 import { Spinner } from '@/components/ui/Spinner';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -44,12 +45,8 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-indigo-50 dark:from-[#0b0f1a] dark:to-slate-900 p-4">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-glow mb-4">
-            <TrendingUp size={28} />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Create account</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Start tracking your finances</p>
+        <div className="flex justify-center mb-8">
+          <BrandLogo size="lg" />
         </div>
 
         <div className="card p-6">

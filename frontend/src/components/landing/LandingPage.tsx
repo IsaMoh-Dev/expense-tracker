@@ -2,15 +2,16 @@
 
 import { useState } from 'react';
 import {
-  TrendingUp, Eye, EyeOff, X, BarChart3, Wallet,
+  Eye, EyeOff, X, BarChart3, Wallet,
   PieChart, Repeat, Shield, Zap, ArrowRight, CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { getApiErrorMessage, SUPPORTED_CURRENCIES } from '@/lib/format';
+import { getApiErrorMessage } from '@/lib/format';
 import { Spinner } from '@/components/ui/Spinner';
 import { useTheme } from '@/context/ThemeContext';
 import { Moon, Sun } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 type ModalMode = 'login' | 'register' | null;
 
@@ -94,12 +95,7 @@ function AuthModal({ mode, onClose }: { mode: ModalMode; onClose: () => void }) 
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <TrendingUp size={18} />
-            </div>
-            <span className="font-bold text-slate-900 dark:text-slate-100 text-lg">CashFlow</span>
-          </div>
+          <BrandLogo size="sm" />
           <button onClick={onClose} className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <X size={18} />
           </button>
@@ -244,23 +240,19 @@ export function LandingPage() {
       {/* ── Navbar ── */}
       <nav className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#0b0f1a]/80 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-              <TrendingUp size={18} />
-            </div>
-            <span className="font-bold text-xl">CashFlow</span>
-          </div>
-          <div className="flex items-center gap-3">
+          <BrandLogo size="md" />
+          <div className="flex items-center gap-2">
             <button onClick={toggleTheme} className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <button onClick={() => setModal('login')}
-              className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors px-3 py-2">
+              className="hidden sm:block text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors px-3 py-2">
               Sign in
             </button>
             <button onClick={() => setModal('register')}
-              className="btn-primary text-sm px-5 py-2">
-              Get started free
+              className="btn-primary text-sm px-4 py-2">
+              <span className="hidden sm:inline">Get started free</span>
+              <span className="sm:hidden">Sign up</span>
             </button>
           </div>
         </div>
@@ -277,25 +269,25 @@ export function LandingPage() {
             <Zap size={12} /> Free personal finance tracker
           </div>
 
-          <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
             Take control of{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-violet-500">
               your money
             </span>
           </h1>
 
-          <p className="text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
             CashFlow helps you track income and expenses, set budgets, automate recurring payments,
             and understand your finances with beautiful charts — all in one place.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button onClick={() => setModal('register')}
-              className="btn-primary text-base px-8 py-3 gap-2 shadow-lg shadow-indigo-500/25">
+              className="btn-primary text-base w-full sm:w-auto px-8 py-3 gap-2 shadow-lg shadow-indigo-500/25">
               Start for free <ArrowRight size={18} />
             </button>
             <button onClick={() => setModal('login')}
-              className="btn-secondary text-base px-8 py-3">
+              className="btn-secondary text-base w-full sm:w-auto px-8 py-3">
               Try the demo
             </button>
           </div>
@@ -418,12 +410,9 @@ export function LandingPage() {
       {/* ── Footer ── */}
       <footer className="border-t border-slate-200 dark:border-slate-800 py-8 text-center text-sm text-slate-400">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <TrendingUp size={12} />
-          </div>
-          <span className="font-bold text-slate-700 dark:text-slate-300">CashFlow</span>
+          <BrandLogo size="sm" />
         </div>
-        <p>Personal Finance Tracker · Free forever</p>
+        <p className="mt-2">Personal Finance Tracker · Free forever</p>
       </footer>
 
       {/* ── Modal ── */}
